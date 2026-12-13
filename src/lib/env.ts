@@ -1,10 +1,12 @@
+// Works with manual setup (ANON key) and the Vercel–Supabase integration (PUBLISHABLE key).
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
 export const MAX_UPLOAD_MB = Number(process.env.NEXT_PUBLIC_MAX_UPLOAD_MB || 50);
 export const MEDIA_BUCKET = "trial-media";
 
 export function siteUrl(): string {
-  const url = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const vercel = process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const url = process.env.NEXT_PUBLIC_SITE_URL || (vercel ? `https://${vercel}` : "http://localhost:3000");
   return url.replace(/\/+$/, "");
 }
 
@@ -16,11 +18,17 @@ export function adminEmails(): string[] {
     .filter(Boolean);
 }
 
-/** Server only. */
-export function appSecret(): string {
-  const s = process.env.APP_SECRET;
-  if (!s || s.length < 16) throw new Error("APP_SECRET is missing or too short (min 16 chars).");
-  return s;
+/** Server only. Service-role / secret key (manual setup or Vercel integration). */
+export function serviceKey(): string {
+  const k = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+  if (!k) throw new Error("SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY) is not set");
+  return k;
+}
+
+/** Server only. Optional: when set, admins log in with email + this password (no email setup needed). */
+export function adminPassword(): string | null {
+  const p = process.env.ADMIN_PASSWORD?.trim();
+  return p ? p : null;
 }
 
 /**

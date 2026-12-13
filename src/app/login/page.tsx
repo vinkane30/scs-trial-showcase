@@ -1,3 +1,4 @@
+import { adminPassword } from "@/lib/env";
 import LoginForm from "./LoginForm";
 
 export const metadata = { title: "Log in · SCS Trial Showcase" };
@@ -13,7 +14,7 @@ export default function LoginPage() {
         <h1 className="text-2xl font-bold text-navy">Trial Showcase</h1>
         <p className="text-muted">Admin login</p>
       </div>
-      <LoginForm />
+      <LoginForm mode={adminPassword() ? "password" : "email"} />
     </main>
   );
 }

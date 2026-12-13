@@ -2,7 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env";
+import { SUPABASE_ANON_KEY, SUPABASE_URL, serviceKey } from "@/lib/env";
 
 /** Supabase client acting as the logged-in user (RLS applies). */
 export async function createClient() {
@@ -25,9 +25,7 @@ export async function createClient() {
 
 /** Service-role client. Bypasses RLS. Server only — never import into client code. */
 export function createServiceClient() {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set");
-  return createSupabaseClient(SUPABASE_URL, key, {
+  return createSupabaseClient(SUPABASE_URL, serviceKey(), {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

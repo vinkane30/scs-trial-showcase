@@ -7,7 +7,7 @@ const noop = () => () => {};
 function useHydrated() {
   return useSyncExternalStore(noop, () => true, () => false);
 }
-import { sendLoginEmail, verifyLoginCode, type LoginState } from "./actions";
+import { loginWithPassword, sendLoginEmail, verifyLoginCode, type LoginState } from "./actions";
 
 function useLinkError() {
   return useSyncExternalStore(
@@ -17,7 +17,36 @@ function useLinkError() {
   );
 }
 
-export default function LoginForm() {
+export default function LoginForm({ mode }: { mode: "password" | "email" }) {
+  return mode === "password" ? <PasswordForm /> : <EmailForm />;
+}
+
+function PasswordForm() {
+  const [state, action, pending] = useActionState(loginWithPassword, { step: "email" } as LoginState);
+  const ready = useHydrated();
+  return (
+    <form action={action} className="space-y-4">
+      <label className="block">
+        <span className="mb-1 block font-semibold">Email</span>
+        <input name="email" type="email" autoComplete="username" inputMode="email" className="field-input" required />
+      </label>
+      <label className="block">
+        <span className="mb-1 block font-semibold">Password</span>
+        <input name="password" type="password" autoComplete="current-password" className="field-input" required />
+      </label>
+      {state.error && (
+        <p role="alert" className="font-semibold text-red-700">
+          {state.error}
+        </p>
+      )}
+      <button className="btn btn-primary w-full" disabled={pending || !ready}>
+        {pending ? "Logging in…" : "Log in"}
+      </button>
+    </form>
+  );
+}
+
+function EmailForm() {
   const linkError = useLinkError();
   const [state, sendAction, sending] = useActionState(sendLoginEmail, { step: "email" } as LoginState);
   const [codeState, verifyAction, verifying] = useActionState(verifyLoginCode, { step: "code" } as LoginState);

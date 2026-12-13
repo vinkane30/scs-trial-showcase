@@ -1,7 +1,8 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { appSecret, MEDIA_BUCKET } from "@/lib/env";
+import { MEDIA_BUCKET } from "@/lib/env";
+import { appSecret } from "@/lib/secret";
 import { createServiceClient } from "@/lib/supabase/server";
 import type { Photo, PhotoPair, Settings, Trial, Video } from "@/lib/types";
 

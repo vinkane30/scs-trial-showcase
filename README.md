@@ -9,6 +9,29 @@ Built with Next.js 16 + Supabase (database, login, file storage) and hosted on V
 
 ---
 
+## Set it up with one link (easiest)
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvinkane30%2Fscs-trial-showcase&project-name=scs-trial-showcase&repository-name=scs-trial-showcase&env=ADMIN_EMAILS,ADMIN_PASSWORD&envDescription=ADMIN_EMAILS%3A%20your%20email%20%28the%20admin%20login%29.%20ADMIN_PASSWORD%3A%20a%20password%20you%20choose%2C%2012%2B%20characters.&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22supabase%22%2C%22productSlug%22%3A%22supabase%22%7D%5D)
+
+1. Press the **Deploy** button above. Log in to Vercel with GitHub (make a free account if asked).
+2. Vercel asks to add **Supabase**. Accept it, and pick the region **Singapore**. This creates the database and file storage for you.
+3. Fill in two boxes:
+   - `ADMIN_EMAILS`: your email.
+   - `ADMIN_PASSWORD`: a password you choose (12+ characters).
+4. Press **Deploy** and wait about 3 minutes. The tables are created automatically during the build.
+5. Open the address Vercel shows (for example `https://scs-trial-showcase.vercel.app`) on your iPhone, log in with that email and password, and press **+ New trial**.
+
+Tip: in Safari, tap **Share → Add to Home Screen** so it opens like an app.
+
+Notes:
+- The button copies this code into a new repository on your GitHub. Changes to the app go there.
+- To change the password or add someone: Vercel → your project → **Settings → Environment Variables** → edit `ADMIN_PASSWORD` or `ADMIN_EMAILS` (several emails: separate with commas), then **Deployments → ⋯ → Redeploy**. Everyone on the list uses the same password.
+- The free Supabase plan allows **50 MB per file**. See "Video size" below if your videos are bigger.
+
+Everything below is the **manual** setup. You only need it if you don't use the button.
+
+---
+
 ## 1. Create the Supabase project (10 minutes)
 
 1. Go to [supabase.com](https://supabase.com) → **New project**.
