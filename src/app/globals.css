@@ -74,3 +74,39 @@ body {
 /* Hide scrollbars on carousels but keep scrolling */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ------------------------------------------------------------------ */
+/* Print / Save as PDF: clean A4 report                                */
+/* ------------------------------------------------------------------ */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 12mm 14mm;
+  }
+  html, body {
+    background: #fff !important;
+    font-size: 10.5pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .screen-only, .sticky-bar, .lang-toggle { display: none !important; }
+  .print-only { display: block !important; }
+  .report { max-width: none !important; padding-bottom: 0 !important; }
+  .report-section {
+    background: none !important;
+    padding: 5mm 0 !important;
+  }
+  .report-section h2 { break-after: avoid; font-size: 15pt; margin-bottom: 3mm; }
+  .report-section h3 { break-after: avoid; }
+  .hero { border-radius: 0; }
+  .hero > div:last-child { padding-top: 34mm !important; padding-bottom: 6mm !important; }
+  .hero h1 { font-size: 20pt; }
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .stat-tile { min-height: 0 !important; padding: 3mm !important; }
+  .stat-tile p:first-child { font-size: 17pt; }
+  .gallery-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+  .stat-tile, dl > div, li, figure, .break-inside-avoid { break-inside: avoid; }
+  .print-only svg { width: 100%; height: 100%; }
+  .report-footer { break-inside: avoid; }
+  a { text-decoration: none; }
+}
