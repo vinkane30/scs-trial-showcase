@@ -1,0 +1,78 @@
+import type { Lang } from "@/lib/fields";
+
+const dict = {
+  heroTitle: { id: "Hasil Uji Coba Pembersihan Panel Surya", en: "Solar Panel Cleaning Trial Results" },
+  summary: { id: "Ringkasan", en: "Summary" },
+  keyResults: { id: "Hasil Utama", en: "Key Results" },
+  modulesCleaned: { id: "Modul dibersihkan", en: "Modules cleaned" },
+  areaCleaned: { id: "Luas dibersihkan", en: "Area cleaned" },
+  rate: { id: "Kecepatan (penyemprotan)", en: "Cleaning rate (spraying)" },
+  rateOnsite: { id: "Kecepatan (termasuk persiapan)", en: "Rate incl. setup" },
+  water: { id: "Pemakaian air", en: "Water use" },
+  safety: { id: "Keselamatan", en: "Safety" },
+  incidents: { id: "insiden", en: "incidents" },
+  incident: { id: "insiden", en: "incident" },
+  nearMisses: { id: "Nyaris celaka (near miss)", en: "Near misses" },
+  damage: { id: "Kerusakan yang diamati", en: "Damage observed" },
+  powerChange: { id: "Perubahan daya string", en: "String power change" },
+  currentChange: { id: "Perubahan arus string", en: "String current change" },
+  sprayingTime: { id: "Waktu penyemprotan", en: "Spraying time" },
+  onsiteTime: { id: "Total waktu di lokasi", en: "Total time on site" },
+  minutes: { id: "menit", en: "min" },
+  visualRating: { id: "Penilaian visual", en: "Visual rating" },
+  performance: { id: "Kinerja sebelum / sesudah", en: "Performance before / after" },
+  before: { id: "Sebelum", en: "Before" },
+  after: { id: "Sesudah", en: "After" },
+  change: { id: "Perubahan", en: "Change" },
+  irradiance: { id: "iradiasi", en: "irradiance" },
+  normalized: { id: "Disesuaikan dengan iradiasi", en: "Adjusted for irradiance" },
+  beforeAfter: { id: "Sebelum / Sesudah", en: "Before / After" },
+  dragHint: { id: "Geser garis untuk membandingkan", en: "Drag the line to compare" },
+  fullscreen: { id: "Layar penuh", en: "Full screen" },
+  close: { id: "Tutup", en: "Close" },
+  prev: { id: "Sebelumnya", en: "Previous" },
+  next: { id: "Berikutnya", en: "Next" },
+  videos: { id: "Dokumentasi Video", en: "Video Documentation" },
+  video: { id: "Video", en: "Video" },
+  play: { id: "Putar video", en: "Play video" },
+  photos: { id: "Galeri Foto", en: "Photo Gallery" },
+  howWeCleaned: { id: "Cara Kami Membersihkan", en: "How We Cleaned" },
+  method1: { id: "Air murni RO/DI – tanpa bahan kimia", en: "Pure RO/DI water – no chemicals" },
+  method2: { id: "Tidak ada orang yang berjalan di atas modul", en: "Nobody walks on the modules" },
+  method3: { id: "Tidak ada kontak dengan peralatan listrik", en: "No contact with electrical equipment" },
+  method4: { id: "Penyemprotan dengan drone dari udara", en: "Drone spraying from the air" },
+  trialConditions: { id: "Kondisi Uji Coba", en: "Trial Conditions" },
+  siteSystem: { id: "Lokasi & Sistem", en: "Site & System" },
+  trialArea: { id: "Area Uji Coba", en: "Trial Area" },
+  waterEquipment: { id: "Air & Peralatan", en: "Water & Equipment" },
+  team: { id: "Tim", en: "Team" },
+  timeOnSite: { id: "Waktu di lokasi", en: "Time on site" },
+  observations: { id: "Pengamatan", en: "Observations" },
+  limitations: { id: "Keterbatasan", en: "Limitations" },
+  recommendation: { id: "Rekomendasi", en: "Recommendation" },
+  nextSteps: { id: "Langkah Selanjutnya", en: "Next Steps" },
+  owner: { id: "PIC", en: "Owner" },
+  chatWa: { id: "Chat via WhatsApp", en: "Chat via WhatsApp" },
+  downloadQuote: { id: "Unduh penawaran", en: "Download quotation" },
+  reportNo: { id: "No. laporan", en: "Report no." },
+  confidential: { id: "Rahasia – disiapkan untuk", en: "Confidential – prepared for" },
+  savePdf: { id: "Simpan sebagai PDF", en: "Save as PDF" },
+  watchOnline: { id: "Tonton online", en: "Watch online" },
+  scanToWatch: { id: "Pindai untuk menonton", en: "Scan to watch" },
+  language: { id: "Bahasa", en: "Language" },
+  pinTitle: { id: "Masukkan PIN", en: "Enter PIN" },
+  pinHelp: { id: "Laporan ini dilindungi PIN. PIN dikirim bersama tautan.", en: "This report is protected by a PIN. The PIN was sent with the link." },
+  pinWrong: { id: "PIN salah. Coba lagi.", en: "Wrong PIN. Please try again." },
+  pinLocked: { id: "Terlalu banyak percobaan. Coba lagi dalam 15 menit.", en: "Too many attempts. Try again in 15 minutes." },
+  open: { id: "Buka laporan", en: "Open report" },
+} as const;
+
+export type DictKey = keyof typeof dict;
+
+export function t(lang: Lang, key: DictKey): string {
+  return dict[key][lang];
+}
+
+export function makeT(lang: Lang) {
+  return (key: DictKey) => dict[key][lang];
+}
