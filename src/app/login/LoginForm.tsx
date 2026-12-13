@@ -1,11 +1,27 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useSyncExternalStore } from "react";
+
+const noop = () => () => {};
+/** false during server render and hydration, true once the page is interactive. */
+function useHydrated() {
+  return useSyncExternalStore(noop, () => true, () => false);
+}
 import { sendLoginEmail, verifyLoginCode, type LoginState } from "./actions";
 
-export default function LoginForm({ error }: { error?: string }) {
-  const [state, sendAction, sending] = useActionState(sendLoginEmail, { step: "email", error } as LoginState);
+function useLinkError() {
+  return useSyncExternalStore(
+    noop,
+    () => new URLSearchParams(window.location.search).has("error"),
+    () => false,
+  );
+}
+
+export default function LoginForm() {
+  const linkError = useLinkError();
+  const [state, sendAction, sending] = useActionState(sendLoginEmail, { step: "email" } as LoginState);
   const [codeState, verifyAction, verifying] = useActionState(verifyLoginCode, { step: "code" } as LoginState);
+  const ready = useHydrated();
 
   if (state.step === "code") {
     return (
@@ -25,7 +41,7 @@ export default function LoginForm({ error }: { error?: string }) {
           />
         </label>
         {codeState.error && <p role="alert" className="font-semibold text-red-700">{codeState.error}</p>}
-        <button className="btn btn-primary w-full" disabled={verifying}>
+        <button className="btn btn-primary w-full" disabled={verifying || !ready}>
           {verifying ? "Checking…" : "Log in"}
         </button>
       </form>
@@ -38,8 +54,12 @@ export default function LoginForm({ error }: { error?: string }) {
         <span className="mb-1 block font-semibold">Email</span>
         <input name="email" type="email" autoComplete="email" inputMode="email" className="field-input" required />
       </label>
-      {state.error && <p role="alert" className="font-semibold text-red-700">{state.error}</p>}
-      <button className="btn btn-primary w-full" disabled={sending}>
+      {(state.error || (linkError && !state.message)) && (
+        <p role="alert" className="font-semibold text-red-700">
+          {state.error ?? "That login link is invalid or expired. Ask for a new one."}
+        </p>
+      )}
+      <button className="btn btn-primary w-full" disabled={sending || !ready}>
         {sending ? "Sending…" : "Email me a login link"}
       </button>
     </form>

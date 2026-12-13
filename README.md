@@ -55,7 +55,7 @@ You also set these yourself:
 4. Open **Deployments** → **⋯ → Redeploy**, so the variables take effect.
 5. Copy your Vercel address (for example `https://scs-trials.vercel.app`) and:
    - set it as `NEXT_PUBLIC_SITE_URL` in Vercel, then redeploy;
-   - set it as **Site URL** and add `https://…/**` under Redirect URLs in Supabase (step 1.3).
+   - set it as **Site URL** and add `https://…/**` under Redirect URLs in Supabase (step 1.3). The Supabase Site URL must be exactly the same as `NEXT_PUBLIC_SITE_URL`, or login links will land you back on the login page.
 6. Optional: add your own domain (for example `laporan.scs.co.id`) in **Vercel → Settings → Domains**. Then update `NEXT_PUBLIC_SITE_URL` and the Supabase URLs to match.
 
 `vercel.json` runs the app in Vercel's Singapore region, next to the database.

@@ -19,6 +19,13 @@ export async function sendLoginEmail(_prev: LoginState, formData: FormData): Pro
       email,
       options: { emailRedirectTo: `${siteUrl()}/auth/confirm`, shouldCreateUser: true },
     });
+    if (error?.code === "over_email_send_rate_limit" || error?.status === 429) {
+      return {
+        step: "code",
+        email,
+        message: "A login email was sent less than a minute ago. Use the link or code from that email, or wait a minute and try again.",
+      };
+    }
     if (error) {
       console.error("signInWithOtp failed", error.message);
       return { step: "email", error: "Could not send the email. Wait a minute and try again." };
