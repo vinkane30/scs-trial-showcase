@@ -63,8 +63,8 @@ body {
 .btn:disabled { opacity: 0.5; }
 .btn-primary { background: var(--color-navy); color: #fff; }
 .btn-primary:active { background: var(--color-navy-dark); }
-.btn-teal { background: var(--color-teal); color: #fff; }
-.btn-teal:active { background: var(--color-teal-dark); }
+.btn-teal { background: var(--color-teal-dark); color: #fff; }
+.btn-teal:active { background: #0f5252; }
 .btn-outline { border: 2px solid var(--color-navy); color: var(--color-navy); background: #fff; }
 .btn-ghost { color: var(--color-navy); background: transparent; }
 .btn-danger { border: 2px solid #b42318; color: #b42318; background: #fff; }

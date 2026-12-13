@@ -86,6 +86,7 @@ export function MediaProvider({
   const [error, setError] = useState<string | null>(null);
   const internals = useRef(new Map<string, Internal>());
   const running = useRef(new Set<string>());
+  const pumpRef = useRef<() => void>(() => {});
   const photosRef = useRef(photos);
   const videosRef = useRef(videos);
   useEffect(() => {
@@ -218,12 +219,15 @@ export function MediaProvider({
           })
           .finally(() => {
             running.current.delete(item.id);
-            setTimeout(pump, 0);
+            setTimeout(() => pumpRef.current(), 0);
           });
       }
       return q;
     });
   }, [patchItem, runPhoto, runVideo]);
+  useEffect(() => {
+    pumpRef.current = pump;
+  }, [pump]);
 
   const addFiles = useCallback(
     (files: File[], category: PhotoCategory) => {

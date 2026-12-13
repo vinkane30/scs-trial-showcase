@@ -203,7 +203,7 @@ export default async function ReportView({ data, lang, reportUrl, trackSlug }: P
   const qrSvg = reportUrl && videoData.length ? await QRCode.toString(reportUrl, { type: "svg", margin: 0, errorCorrectionLevel: "M" }) : null;
 
   return (
-    <div className={`report mx-auto max-w-2xl bg-white ${hasBar ? "pb-24" : "pb-6"}`} lang={lang}>
+    <main className={`report mx-auto max-w-2xl bg-white ${hasBar ? "pb-24" : "pb-6"}`} lang={lang}>
       {/* 1. Hero */}
       <header className="hero relative isolate overflow-hidden bg-navy text-white">
         {cover && (
@@ -220,7 +220,7 @@ export default async function ReportView({ data, lang, reportUrl, trackSlug }: P
           <LangToggle lang={lang} />
         </div>
         <div className={`px-4 pb-7 ${cover ? "pt-36" : "pt-10"}`}>
-          <p className="mb-2 inline-block rounded-full bg-teal px-3 py-1 text-[13px] font-bold">{t.report_no}</p>
+          <p className="mb-2 inline-block rounded-full bg-teal-dark px-3 py-1 text-[13px] font-bold">{t.report_no}</p>
           <h1 className="text-[28px] font-extrabold leading-[1.15]">{T("heroTitle")}</h1>
           <p className="mt-3 text-[19px] font-bold">{t.client_company}</p>
           <p className="text-[16px] opacity-95">
@@ -495,7 +495,7 @@ export default async function ReportView({ data, lang, reportUrl, trackSlug }: P
           </div>
         </div>
       )}
-    </div>
+    </main>
   );
 }
 

@@ -66,7 +66,7 @@ async function TrialList() {
                 </div>
                 <span
                   className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold ${
-                    t.status === "published" ? (expired ? "bg-amber-100 text-amber-900" : "bg-teal text-white") : "bg-soft text-muted"
+                    t.status === "published" ? (expired ? "bg-amber-100 text-amber-900" : "bg-teal-dark text-white") : "bg-soft text-muted"
                   }`}
                 >
                   {t.status === "published" ? (expired ? "Expired" : "Published") : "Draft"}

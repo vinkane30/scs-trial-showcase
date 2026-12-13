@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "demo:seed": "tsx scripts/demo.ts seed",
+    "demo:delete": "tsx scripts/demo.ts delete"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

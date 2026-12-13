@@ -21,6 +21,7 @@ export function useAutosave(initial: Trial) {
   const outbox = useRef<Partial<Trial>>({});
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inFlight = useRef(false);
+  const flushRef = useRef<() => void>(() => {});
 
   const persist = useCallback(() => {
     try {
@@ -46,7 +47,7 @@ export function useAutosave(initial: Trial) {
       return;
     }
     if (inFlight.current) {
-      timer.current = setTimeout(flush, 400);
+      timer.current = setTimeout(() => flushRef.current(), 400);
       return;
     }
     inFlight.current = true;
@@ -56,7 +57,7 @@ export function useAutosave(initial: Trial) {
     if (error) {
       console.warn("autosave failed", error);
       setStatus(navigator.onLine ? "error" : "offline");
-      timer.current = setTimeout(flush, 5000);
+      timer.current = setTimeout(() => flushRef.current(), 5000);
       return;
     }
     // Remove only what was sent and not changed again since.
@@ -65,8 +66,11 @@ export function useAutosave(initial: Trial) {
     }
     persist();
     setStatus(Object.keys(outbox.current).length ? "pending" : "saved");
-    if (Object.keys(outbox.current).length) timer.current = setTimeout(flush, 300);
+    if (Object.keys(outbox.current).length) timer.current = setTimeout(() => flushRef.current(), 300);
   }, [id, persist]);
+  useEffect(() => {
+    flushRef.current = () => void flush();
+  }, [flush]);
 
   const set = useCallback(
     <K extends keyof Trial>(key: K, value: Trial[K]) => {

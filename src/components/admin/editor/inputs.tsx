@@ -195,7 +195,7 @@ export function RatingInput({ value, onChange, label }: { value: number | undefi
             aria-checked={value === n}
             onClick={() => onChange(value === n ? undefined : n)}
             className={`min-h-12 rounded-xl border-2 text-lg font-bold ${
-              value === n ? "border-teal bg-teal text-white" : "border-[#8a99a8] bg-white"
+              value === n ? "border-teal-dark bg-teal-dark text-white" : "border-[#8a99a8] bg-white"
             }`}
           >
             {n}

@@ -40,7 +40,8 @@ function VideoItem({ v, trackSlug, playLabel }: { v: VideoData; trackSlug: strin
             <source src={v.src} type={v.mime === "video/quicktime" ? "video/mp4" : (v.mime ?? undefined)} />
           </video>
         ) : (
-          <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 h-full w-full" aria-label={`${playLabel}: ${v.title}`}>
+          <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 h-full w-full" >
+            <span className="sr-only">{`${playLabel}: ${v.title}`}</span>
             {v.poster && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={v.poster} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />

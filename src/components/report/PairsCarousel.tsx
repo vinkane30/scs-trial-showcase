@@ -39,7 +39,7 @@ export function CompareSlider({ pair, labels, sizes, fill = false }: { pair: Pai
         style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
       />
       <span className="pointer-events-none absolute left-2 top-2 rounded-md bg-black/65 px-2 py-1 text-[13px] font-bold text-white">{labels.before}</span>
-      <span className="pointer-events-none absolute right-2 top-2 rounded-md bg-teal px-2 py-1 text-[13px] font-bold text-white">{labels.after}</span>
+      <span className="pointer-events-none absolute right-2 top-2 rounded-md bg-teal-dark px-2 py-1 text-[13px] font-bold text-white">{labels.after}</span>
       <div
         role="slider"
         tabIndex={0}

@@ -4,12 +4,16 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import type { Lang } from "@/lib/fields";
 
+function saveLang(l: Lang) {
+  document.cookie = `scs_lang=${l}; path=/; max-age=31536000; samesite=lax`;
+}
+
 export default function LangToggle({ lang }: { lang: Lang }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const choose = (l: Lang) => {
     if (l === lang) return;
-    document.cookie = `scs_lang=${l}; path=/; max-age=31536000; samesite=lax`;
+    saveLang(l);
     start(() => router.refresh());
   };
   return (
