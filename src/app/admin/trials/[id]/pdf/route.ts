@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth";
-import { pdfFileName, pdfResponse, renderPdf } from "@/lib/pdf";
+import { PdfError, pdfFileName, pdfResponse, renderPdf } from "@/lib/pdf";
 
 export const maxDuration = 60;
 
@@ -16,6 +16,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     return pdfResponse(pdf, pdfFileName((data as { report_no: string | null }).report_no));
   } catch (e) {
     console.error("pdf failed", e);
-    return new Response("PDF could not be created. Please try again.", { status: 500 });
+    const stage = e instanceof PdfError ? e.stage : "setup";
+    return new Response(`PDF could not be created (step: ${stage}).`, { status: 500, headers: { "X-Pdf-Error": stage } });
   }
 }

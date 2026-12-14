@@ -7,8 +7,9 @@ const nextConfig: NextConfig = {
   // Headless Chromium for the PDF download: keep it out of the bundle and ship its binary files.
   serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
   outputFileTracingIncludes: {
-    "/t/[slug]/pdf": ["./node_modules/@sparticuz/chromium/bin/**"],
-    "/admin/trials/[id]/pdf": ["./node_modules/@sparticuz/chromium/bin/**"],
+    // Brackets are glob syntax, so they must be escaped to match the literal route name.
+    "/t/\\[slug\\]/pdf": ["./node_modules/@sparticuz/chromium/bin/**/*"],
+    "/admin/trials/\\[id\\]/pdf": ["./node_modules/@sparticuz/chromium/bin/**/*"],
   },
   turbopack: {
     rules: {

@@ -13,12 +13,12 @@ import puppeteer from "puppeteer-core";
 export async function renderPdf(url: string, cookies: { name: string; value: string }[]): Promise<Uint8Array> {
   const local = process.env.PDF_CHROME_PATH; // optional, for local development on macOS/Windows
   chromium.setGraphicsMode = false;
-  const browser = await puppeteer.launch({
+  const browser = await step("launch", async () => puppeteer.launch({
     args: local ? ["--no-sandbox"] : chromium.args,
     executablePath: local || (await chromium.executablePath()),
     headless: true,
     defaultViewport: { width: 794, height: 1123 },
-  });
+  }));
   try {
     const page = await browser.newPage();
     const target = new URL(url);
@@ -34,7 +34,7 @@ export async function renderPdf(url: string, cookies: { name: string; value: str
       else void req.continue();
     });
     await page.emulateMediaType("print");
-    await page.goto(url, { waitUntil: "networkidle2", timeout: 30_000 });
+    await step("load", () => page.goto(url, { waitUntil: "networkidle2", timeout: 30_000 }));
     // Lazy images only load when scrolled into view: load them all now.
     await page.evaluate(async () => {
       const imgs = Array.from(document.images);
@@ -52,14 +52,29 @@ export async function renderPdf(url: string, cookies: { name: string; value: str
       );
       await document.fonts.ready;
     });
-    return await page.pdf({
+    return await step("render", () => page.pdf({
       format: "A4",
       printBackground: true,
       displayHeaderFooter: false,
       preferCSSPageSize: true,
-    });
+    }));
   } finally {
     await browser.close();
+  }
+}
+
+/** Tags errors with the step that failed, so a failure on the phone says where it broke. */
+export class PdfError extends Error {
+  constructor(public stage: string, cause: unknown) {
+    super(`${stage}: ${cause instanceof Error ? cause.message : String(cause)}`);
+  }
+}
+
+async function step<T>(stage: string, fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (e) {
+    throw new PdfError(stage, e);
   }
 }
 
