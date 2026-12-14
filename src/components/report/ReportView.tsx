@@ -474,11 +474,6 @@ export default async function ReportView({ data, lang, reportUrl, trackSlug }: P
                     <div className="flex-1">
                       <p className="font-bold">{v.title}</p>
                       {v.duration && <p className="text-sm">{v.duration}</p>}
-                      {reportUrl && (
-                        <p className="text-sm break-all">
-                          {T("watchOnline")}: {reportUrl}#video-{v.id}
-                        </p>
-                      )}
                     </div>
                     {qrSvg && (
                       <div className="w-20 text-center text-[10px]">
@@ -616,7 +611,7 @@ export default async function ReportView({ data, lang, reportUrl, trackSlug }: P
           {T("reportNo")} {t.report_no} · {T("confidential")} {t.client_company}
         </p>
         <div className="screen-only mt-5">
-          <PrintButton label={T("savePdf")} />
+          <PrintButton label={T("savePdf")} busyLabel={T("pdfBusy")} errorLabel={T("pdfError")} href={trackSlug ? `/t/${trackSlug}/pdf` : `/admin/trials/${t.id}/pdf`} />
         </div>
       </footer>
 

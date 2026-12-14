@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import CopyLinkButton from "@/components/admin/CopyLinkButton";
+import DeleteTrialButton from "@/components/admin/DeleteTrialButton";
 import { requireAdmin } from "@/lib/auth";
 import { siteUrl } from "@/lib/env";
 import { fmtDate, timeAgo } from "@/lib/format";
@@ -23,7 +24,7 @@ type Row = {
   is_demo: boolean;
 };
 
-async function TrialList() {
+async function TrialList({ editing }: { editing: boolean }) {
   const { supabase } = await requireAdmin();
   const [{ data: trials }, { data: stats }] = await Promise.all([
     supabase
@@ -90,7 +91,7 @@ async function TrialList() {
                 {t.is_demo && <span className="ml-1 rounded bg-amber-200 px-1.5 text-sm font-bold">DEMO</span>}
               </p>
             </Link>
-            {url && t.status === "published" && (
+            {!editing && url && t.status === "published" && (
               <div className="mt-3 flex gap-2">
                 <CopyLinkButton url={url} className="btn btn-outline flex-1" />
                 <a href={url} target="_blank" rel="noopener" className="btn btn-ghost">
@@ -98,6 +99,7 @@ async function TrialList() {
                 </a>
               </div>
             )}
+            {editing && <DeleteTrialButton id={t.id} name={t.client_company} />}
           </li>
         );
       })}
@@ -115,12 +117,37 @@ function ListSkeleton() {
   );
 }
 
-export default function AdminHome() {
+type PageProps = { searchParams: Promise<{ edit?: string }> };
+
+async function ListHeader({ searchParams }: PageProps) {
+  const editing = (await searchParams).edit === "1";
+  return (
+    <>
+      <div className="mb-3 flex items-center gap-2">
+        <h1 className="flex-1 text-2xl font-bold text-navy">Trials</h1>
+        {editing ? (
+          <Link href="/admin" className="btn btn-primary min-h-11 px-4">
+            Done
+          </Link>
+        ) : (
+          <Link href="/admin?edit=1" className="btn btn-outline min-h-11 px-4">
+            ✎ Edit
+          </Link>
+        )}
+      </div>
+      {editing && <p className="mb-3 text-[15px] text-muted">Tap “Delete trial” on the ones you want to remove. Tap Done when finished.</p>}
+      <Suspense fallback={<ListSkeleton />}>
+        <TrialList editing={editing} />
+      </Suspense>
+    </>
+  );
+}
+
+export default function AdminHome(props: PageProps) {
   return (
     <main className="mx-auto max-w-3xl px-3 pb-28 pt-4">
-      <h1 className="mb-3 text-2xl font-bold text-navy">Trials</h1>
       <Suspense fallback={<ListSkeleton />}>
-        <TrialList />
+        <ListHeader {...props} />
       </Suspense>
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 p-3 backdrop-blur pb-[max(12px,env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-3xl">

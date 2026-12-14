@@ -96,13 +96,13 @@ body {
   .screen-only, .sticky-bar, .lang-toggle { display: none !important; }
   .print-only { display: block !important; }
   .report { max-width: none !important; padding-bottom: 0 !important; }
-  .report-section {
-    background: none !important;
-    padding: 5mm 0 !important;
-  }
+  .report-section { padding: 6mm 5mm !important; }
   .report-section h2 { break-after: avoid; font-size: 15pt; margin-bottom: 3mm; }
   .report-section h3 { break-after: avoid; }
-  .report-section { padding-left: 0 !important; padding-right: 0 !important; }
+  /* Never leave a title alone at the bottom of a page: a title needs room for some content under it. */
+  .report-section > header, .report-section h3 { break-inside: avoid; }
+  .report-section > header::after { content: ""; display: block; height: 45mm; margin-bottom: -45mm; }
+  .report-section h3::after { content: ""; display: block; height: 25mm; margin-bottom: -25mm; }
   .report-section h2 { font-size: 16pt; }
   .cover-band { padding: 8mm 7mm !important; }
   .cover-band h1 { font-size: 22pt; }

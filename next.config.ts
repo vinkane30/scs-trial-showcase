@@ -4,6 +4,12 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Headless Chromium for the PDF download: keep it out of the bundle and ship its binary files.
+  serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
+  outputFileTracingIncludes: {
+    "/t/[slug]/pdf": ["./node_modules/@sparticuz/chromium/bin/**"],
+    "/admin/trials/[id]/pdf": ["./node_modules/@sparticuz/chromium/bin/**"],
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -160,7 +160,11 @@ Everything you type is saved as you go. If you lose signal on a roof, the change
 8. Rekomendasi Program Perawatan
 9. Pengesahan: signature blocks for SCS ("Disiapkan oleh") and the client ("Diketahui oleh")
 
-Sections you left empty are skipped and the numbers close up. When the client prints or saves it as a PDF, the sign-off starts on its own page.
+Sections you left empty are skipped and the numbers close up.
+
+**Unduh PDF** (button at the bottom of the report, and in your Preview) makes the PDF on the server: A4, same look as the page, the sign-off on its own page, and no web link or date printed on the pages. It takes a few seconds. Making the PDF does not count as a client view.
+
+**Deleting trials:** on the Trials list tap **✎ Edit**, then **Delete trial** on a card (you are asked to confirm; its photos and videos are deleted too). Tap **Done** when finished.
 
 **Unpublish** makes the link show "This report is no longer available". Publishing again brings back the same link.
 
