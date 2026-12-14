@@ -123,12 +123,14 @@ Tip: add the app to your home screen (Chrome: ⋮ → Add to Home screen; Safari
    - iPhone: set **Settings → Camera → Formats → Most Compatible** so photos and videos play everywhere.
    - Keep each video under 50 MB (about 1 minute at 1080p). The app warns you before uploading anything too big.
 2. Open the app → **+ New trial** → client, site, city, date → **Create draft & continue**. *(30 s)*
+   - Optional, on the **Info** step under **For the report**: the scope of work (left empty, a standard sentence is used) and the client contact's name and job title, who appears under "Diketahui oleh" in the sign-off.
+   - Once, in **Settings**: **Report signed by** (your name and title) for the "Disiapkan oleh" signature.
 3. **☑ Checklist** (yellow box, only you see it): every trial starts with "Confirm performance ratio and parameters with the client". Tick items when done, tap one to edit it, or add your own. **Use this list for every new trial** saves your list as the default. Open items show as "☑ 1 to do" on the Trials list and as a warning before publishing.
 4. **Results** *(2 min)*:
    - Fill the main numbers: area cleaned, modules cleaned, spraying minutes, water used, safety incidents. Speed (m²/h) and water per m² are calculated for you.
    - **+ Add parameter** for anything else: "Performance ratio (PR) sebelum / sesudah" (%) are ready in your saved list; or pick a standard one (weather, capacity, drone model…) or **Create a new parameter** with its name, unit, and an optional "big number" tile. New ones are saved, so next time they are one tap away. Use **✎ Edit** to rename one, and **✎ Edit list** in the picker to delete saved ones.
    - **Used pure water (RO/DI)** is unticked by default: the client page then says nothing about pure water, RO or TDS. Tick it only on trials that used RO; the RO unit and TDS parameters appear then.
-   - Write a 2–3 sentence **summary**. Rating, power before/after, notes and next steps are under **More (optional)**.
+   - Write a 2–3 sentence **summary**. Recommendation & next steps, power before/after, and notes (findings and limitations) are under **More (optional)**.
 5. **Photos & videos** *(3 min)*:
    - Tap **Before**, then **Add photos & videos**, and select your before photos. Do the same with **After** and **During cleaning**.
    - Uploads run in the background. You can go to the next step straight away. If the signal drops, they retry by themselves, or tap **Retry**.
@@ -146,7 +148,19 @@ Everything you type is saved as you go. If you lose signal on a roof, the change
 
 **Repeat visit at the same client?** Open the old trial → **Publish** → **Duplicate for a repeat visit**. The client, site and system details, and your custom parameter names, are copied into a new draft.
 
-**What the client sees:** the logo, the summary, big-number tiles (each with a one-line explanation), before/after, videos, photos, and the recommendation. All other data is folded under **Full Details**, and it is printed in full when they save the PDF.
+**What the client sees:** a formal trial work report from SCS ("Laporan Pekerjaan Uji Coba"). It opens with a cover (logo, client, location, report number, work date, cover photo), then numbered sections:
+
+1. Ringkasan Eksekutif: your summary and the big-number tiles
+2. Informasi Pekerjaan: job details, PV system data, site conditions
+3. Metode Kerja: how the drone cleaning was done
+4. Hasil Pekerjaan: a table of every result and parameter, plus power before/after if filled
+5. Dokumentasi: before/after, videos, photos
+6. Keselamatan Kerja (K3)
+7. Temuan & Catatan
+8. Rekomendasi Program Perawatan
+9. Pengesahan: signature blocks for SCS ("Disiapkan oleh") and the client ("Diketahui oleh")
+
+Sections you left empty are skipped and the numbers close up. When the client prints or saves it as a PDF, the sign-off starts on its own page.
 
 **Unpublish** makes the link show "This report is no longer available". Publishing again brings back the same link.
 

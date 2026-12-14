@@ -12,6 +12,8 @@ const FIELDS: [keyof Settings, string, string?][] = [
   ["contact_email", "Email"],
   ["website", "Website"],
   ["default_whatsapp", "Default WhatsApp number for new trials", "6281234567890"],
+  ["signer_name", "Report signed by (name, SCS)", "e.g. Vincent"],
+  ["signer_title", "Signer job title", "e.g. Director"],
 ];
 
 export default function SettingsForm({ initial, logoUrl }: { initial: Settings; logoUrl: string | null }) {

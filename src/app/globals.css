@@ -9,6 +9,10 @@
   --color-muted: #4a5a6b;
   --color-line: #d5dde6;
   --color-soft: #f2f5f8;
+  /* Brand gold from the SCS Karya Nusantara logo */
+  --color-gold: #D4AF5A;
+  --color-gold-dark: #8C6A1E;
+  --color-paper: #f6f7f9;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 }
 
@@ -98,14 +102,20 @@ body {
   }
   .report-section h2 { break-after: avoid; font-size: 15pt; margin-bottom: 3mm; }
   .report-section h3 { break-after: avoid; }
-  .hero { border-radius: 0; }
-  .hero > div:last-child { padding-top: 34mm !important; padding-bottom: 6mm !important; }
-  .hero h1 { font-size: 20pt; }
-  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-  .stat-tile { min-height: 0 !important; padding: 3mm !important; }
-  .stat-tile p:first-child { font-size: 17pt; }
+  .report-section { padding-left: 0 !important; padding-right: 0 !important; }
+  .report-section h2 { font-size: 16pt; }
+  .cover-band { padding: 8mm 7mm !important; }
+  .cover-band h1 { font-size: 22pt; }
+  .cover-photo img { max-height: 80mm; }
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .kpi { padding: 3mm !important; box-shadow: none !important; }
+  .kpi-value { font-size: 17pt !important; }
+  .signoff { break-inside: avoid; }
+  .sign-space { margin-top: 22mm !important; }
+  #signoff { break-before: page; }
+  table, .info-table > div, .kpi { break-inside: avoid; }
   .gallery-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
-  .stat-tile, dl > div, li, figure, .break-inside-avoid { break-inside: avoid; }
+  dl > div, li, figure, .break-inside-avoid { break-inside: avoid; }
   .print-only svg { width: 100%; height: 100%; }
   .report-footer { break-inside: avoid; }
   a { text-decoration: none; }

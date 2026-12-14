@@ -17,7 +17,7 @@ export default function LangToggle({ lang }: { lang: Lang }) {
     start(() => router.refresh());
   };
   return (
-    <div className="lang-toggle flex rounded-full bg-white/95 p-1 text-[14px] font-bold text-navy shadow" role="group" aria-label="Bahasa / Language">
+    <div className="lang-toggle flex rounded-full border border-line bg-white p-1 text-[14px] font-bold text-navy" role="group" aria-label="Bahasa / Language">
       {(["id", "en"] as const).map((l) => (
         <button
           key={l}

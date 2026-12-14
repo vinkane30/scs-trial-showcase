@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CORE_RESULTS, INFO, RATING_LABELS, RECOMMENDATION, type FieldDef } from "@/lib/fields";
+import { CORE_RESULTS, INFO, RECOMMENDATION, REPORT_INFO, type FieldDef } from "@/lib/fields";
 import { calculate, fmtNum, fmtPct } from "@/lib/calc";
-import { RATING_KEYS, type LibraryParam, type NextStep, type Photo, type PhotoPair, type Trial, type Video } from "@/lib/types";
-import { Fields, More, RatingInput, Section, TextList } from "./inputs";
+import { type LibraryParam, type NextStep, type Photo, type PhotoPair, type Trial, type Video } from "@/lib/types";
+import { Fields, More, Section, TextList } from "./inputs";
 import ParamsSection from "./ParamsSection";
 import Checklist from "./Checklist";
 import { useAutosave, type SaveStatus } from "./useAutosave";
@@ -130,6 +130,9 @@ function EditorInner({ trial: initial, siteUrl, initialStep, library }: EditorPr
             <Section title="Trial info">
               <Fields defs={INFO} trial={trial} set={set} />
             </Section>
+            <Section title="For the report" hint="Used in the job information and the sign-off page of the client report.">
+              <Fields defs={REPORT_INFO} trial={trial} set={set} />
+            </Section>
           </>
         )}
 
@@ -180,7 +183,6 @@ function ResultsStep({ trial, set, library }: StepProps & { library: LibraryPara
   ];
   const steps: NextStep[] = trial.next_steps ?? [];
   const setNext = (i: number, patch: Partial<NextStep>) => set("next_steps", steps.map((s, j) => (j === i ? { ...s, ...patch } : s)));
-  const ratings = trial.visual_ratings ?? {};
 
   return (
     <>
@@ -231,25 +233,6 @@ function ResultsStep({ trial, set, library }: StepProps & { library: LibraryPara
           <button type="button" className="btn btn-outline w-full" onClick={() => set("next_steps", [...steps, { action: "" }])}>
             + Add next step
           </button>
-        </div>
-      </More>
-
-      <More title="Visual rating (1–5)" hasData={Object.keys(ratings).length > 0}>
-        <p className="mb-3 text-sm text-muted">1 = poor, 5 = excellent. Tap again to clear.</p>
-        <div className="space-y-3">
-          {RATING_KEYS.map((k) => (
-            <RatingInput
-              key={k}
-              label={RATING_LABELS[k].en}
-              value={ratings[k]}
-              onChange={(v) => {
-                const next = { ...ratings };
-                if (v === undefined) delete next[k];
-                else next[k] = v;
-                set("visual_ratings", next);
-              }}
-            />
-          ))}
         </div>
       </More>
 

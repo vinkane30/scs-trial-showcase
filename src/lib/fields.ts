@@ -42,6 +42,15 @@ export const BASICS: FieldDef[] = [
 /** Step 1 – the only things needed to start. */
 export const INFO: FieldDef[] = BASICS.filter((d) => ["client_company", "site_name", "city", "trial_date"].includes(d.key));
 
+/** Step 1 – what the formal report needs besides the basics. */
+export const REPORT_INFO: FieldDef[] = [
+  f("scope_of_work", "textarea", "Scope of work", "Lingkup pekerjaan", {
+    help: "Shown in the report. Leave empty for the standard text: “Uji coba pembersihan modul surya menggunakan drone pada area yang disepakati.”",
+  }),
+  f("client_pic_name", "text", "Client contact name", "Nama PIC klien", { help: "Signs the report as “Diketahui oleh”. Leave empty for a blank signature line." }),
+  f("client_pic_title", "text", "Client contact job title", "Jabatan PIC klien", { placeholder: "e.g. Facility Manager" }),
+];
+
 /** Step 2 – the main numbers every trial should have. */
 export const CORE_RESULTS: FieldDef[] = [
   f("area_m2", "number", "Area cleaned", "Luas dibersihkan", { unit: "m²", help: "Total panel surface cleaned." }),
@@ -128,13 +137,6 @@ export const CATALOG_FIELDS: FieldDef[] = PARAM_CATALOG.flatMap((g) => g.fields)
 export const RO_KEYS: (keyof Trial)[] = ["ro_unit", "source_tds_ppm", "final_tds_ppm"];
 export const isRoField = (key: keyof Trial) => RO_KEYS.includes(key);
 
-export const RATING_LABELS: Record<string, L> = {
-  dust: { en: "Dust removal", id: "Debu" },
-  bird_droppings: { en: "Bird droppings", id: "Kotoran burung" },
-  water_spots: { en: "No water spots", id: "Tanpa bercak air" },
-  uniformity: { en: "Uniformity", id: "Keseragaman" },
-  edges: { en: "Edges & frames", id: "Tepi & bingkai" },
-};
 
 export const CATEGORY_LABELS: Record<string, L> = {
   before: { en: "Before", id: "Sebelum" },

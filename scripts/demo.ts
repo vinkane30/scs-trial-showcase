@@ -100,7 +100,6 @@ async function seed() {
       water_used_l: 300,
       spraying_min: 40,
       onsite_min: 120,
-      visual_ratings: { dust: 5, bird_droppings: 4, water_spots: 5, uniformity: 4, edges: 4 },
       perf_power_before_kw: 10,
       perf_power_before_irr: 800,
       perf_power_after_kw: 11,

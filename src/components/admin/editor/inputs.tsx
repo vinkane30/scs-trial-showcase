@@ -189,29 +189,6 @@ export function TextList({ items, onChange, addLabel }: { items: string[]; onCha
   );
 }
 
-export function RatingInput({ value, onChange, label }: { value: number | undefined; onChange: (v: number | undefined) => void; label: string }) {
-  return (
-    <div>
-      <p className="mb-1 font-semibold">{label}</p>
-      <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label={label}>
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button
-            key={n}
-            type="button"
-            role="radio"
-            aria-checked={value === n}
-            onClick={() => onChange(value === n ? undefined : n)}
-            className={`min-h-12 rounded-xl border-2 text-lg font-bold ${
-              value === n ? "border-teal-dark bg-teal-dark text-white" : "border-[#8a99a8] bg-white"
-            }`}
-          >
-            {n}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (

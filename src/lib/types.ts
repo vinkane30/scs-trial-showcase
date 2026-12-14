@@ -101,6 +101,9 @@ export type Trial = {
   quotation_path: string | null;
   custom_params: CustomParam[];
   checklist: ChecklistItem[];
+  scope_of_work: string | null;
+  client_pic_name: string | null;
+  client_pic_title: string | null;
 };
 
 export type Photo = {
@@ -154,6 +157,8 @@ export type Settings = {
   default_whatsapp: string | null;
   param_library: LibraryParam[];
   checklist_template: string[];
+  signer_name: string | null;
+  signer_title: string | null;
 };
 
 export type TrialStats = {
