@@ -62,7 +62,7 @@ export async function duplicateTrial(id: string) {
   const { data: src, error } = await supabase
     .from("trials")
     .select(
-      "client_company, site_name, city, capacity_kwp, installation_type, roof_type, roof_height_m, module_brand_model, tilt_deg, total_modules, drone_model, ro_unit, cta_whatsapp, cta_message, custom_params",
+      "client_company, site_name, city, capacity_kwp, installation_type, roof_type, roof_height_m, module_brand_model, tilt_deg, total_modules, drone_model, ro_unit, uses_ro, cta_whatsapp, cta_message, custom_params",
     )
     .eq("id", id)
     .single();

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { CATALOG_FIELDS, PARAM_CATALOG, type FieldDef } from "@/lib/fields";
+import { CATALOG_FIELDS, PARAM_CATALOG, isRoField, type FieldDef } from "@/lib/fields";
 import { uuid } from "@/lib/media-client";
 import { getBrowserClient } from "@/lib/supabase/client";
 import type { CustomParam, LibraryParam, Trial } from "@/lib/types";
@@ -52,7 +52,8 @@ export default function ParamsSection({ trial, set, initialLibrary }: { trial: T
     setPicker(false);
   };
 
-  const shownDefs = shown.map((k) => CATALOG_FIELDS.find((d) => d.key === k)).filter(Boolean) as FieldDef[];
+  const ro = !!trial.uses_ro;
+  const shownDefs = (shown.map((k) => CATALOG_FIELDS.find((d) => d.key === k)).filter(Boolean) as FieldDef[]).filter((d) => ro || !isRoField(d.key));
 
   return (
     <section className="rounded-2xl border border-line bg-white p-4">
@@ -60,6 +61,20 @@ export default function ParamsSection({ trial, set, initialLibrary }: { trial: T
       <p className="mb-3 text-sm text-muted">Add any other number or detail the client asked for. Only what you add here is shown.</p>
 
       <div className="space-y-4">
+        <label className="flex min-h-12 items-start gap-3 rounded-xl bg-soft p-3">
+          <input
+            type="checkbox"
+            className="mt-0.5 h-7 w-7 shrink-0 accent-[#166b6b]"
+            checked={ro}
+            onChange={(e) => set("uses_ro", e.target.checked)}
+          />
+          <span>
+            <span className="block font-semibold">Used pure water (RO/DI)</span>
+            <span className="block text-sm text-muted">
+              Tick only if this trial used RO/DI water. Unticked: the client sees nothing about pure water, RO or TDS.
+            </span>
+          </span>
+        </label>
         {shownDefs.map((d) => (
           <Field
             key={d.key}
@@ -110,6 +125,7 @@ export default function ParamsSection({ trial, set, initialLibrary }: { trial: T
           library={library}
           usedCustom={custom}
           shown={shown}
+          ro={ro}
           onClose={() => setPicker(false)}
           onAddStandard={addStandard}
           onAddSaved={addCustom}
@@ -232,6 +248,7 @@ function ParamPicker({
   library,
   usedCustom,
   shown,
+  ro,
   onClose,
   onAddStandard,
   onAddSaved,
@@ -241,6 +258,7 @@ function ParamPicker({
   library: LibraryParam[];
   usedCustom: CustomParam[];
   shown: (keyof Trial)[];
+  ro: boolean;
   onClose: () => void;
   onAddStandard: (key: keyof Trial) => void;
   onAddSaved: (p: LibraryParam) => void;
@@ -255,7 +273,7 @@ function ParamPicker({
     if (d && !d.open) d.showModal();
   }, []);
   const used = (label: string) => usedCustom.some((c) => sameName(c.label, label));
-  const groups = PARAM_CATALOG.map((g) => ({ ...g, fields: g.fields.filter((f) => !shown.includes(f.key)) })).filter((g) => g.fields.length);
+  const groups = PARAM_CATALOG.map((g) => ({ ...g, fields: g.fields.filter((f) => !shown.includes(f.key) && (ro || !isRoField(f.key))) })).filter((g) => g.fields.length);
 
   return (
     <dialog

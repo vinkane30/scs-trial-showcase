@@ -66,6 +66,8 @@ export type Trial = {
   client_attendees: string | null;
 
   drone_model: string | null;
+  /** Pure water (RO/DI) used on this trial. Off = RO/TDS and "pure water" are never shown. */
+  uses_ro: boolean;
   ro_unit: string | null;
   source_tds_ppm: number | null;
   final_tds_ppm: number | null;

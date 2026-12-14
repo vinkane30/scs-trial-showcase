@@ -34,7 +34,7 @@ const PHOTOS: { cat: Cat; caption: string; color: string }[] = [
   { cat: "after", caption: "DEMO – Row C after", color: "#2a5a8a" },
   { cat: "after", caption: "DEMO – Edge detail after", color: "#1f4a74" },
   { cat: "during", caption: "DEMO – Drone spraying", color: "#1E8C8C" },
-  { cat: "during", caption: "DEMO – RO unit set-up", color: "#1a7a7a" },
+  { cat: "during", caption: "DEMO – drone set-up", color: "#1a7a7a" },
   { cat: "site", caption: "DEMO – Site overview", color: "#4a5a6b" },
   { cat: "hse", caption: "DEMO – Safety briefing", color: "#9b2c2c" },
 ];
@@ -97,9 +97,6 @@ async function seed() {
       scs_crew: "DEMO pilot, DEMO assistant",
       client_attendees: "DEMO site manager",
       drone_model: "DEMO drone",
-      ro_unit: "DEMO RO 500 L/h",
-      source_tds_ppm: 250,
-      final_tds_ppm: 5,
       water_used_l: 300,
       spraying_min: 40,
       onsite_min: 120,

@@ -124,6 +124,10 @@ export const PARAM_CATALOG: { group: string; fields: FieldDef[] }[] = [
 ];
 export const CATALOG_FIELDS: FieldDef[] = PARAM_CATALOG.flatMap((g) => g.fields);
 
+/** Parameters that only make sense with pure water (RO/DI); hidden unless the trial uses it. */
+export const RO_KEYS: (keyof Trial)[] = ["ro_unit", "source_tds_ppm", "final_tds_ppm"];
+export const isRoField = (key: keyof Trial) => RO_KEYS.includes(key);
+
 export const RATING_LABELS: Record<string, L> = {
   dust: { en: "Dust removal", id: "Debu" },
   bird_droppings: { en: "Bird droppings", id: "Kotoran burung" },

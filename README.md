@@ -126,7 +126,8 @@ Tip: add the app to your home screen (Chrome: ⋮ → Add to Home screen; Safari
 3. **☑ Checklist** (yellow box, only you see it): every trial starts with "Confirm performance ratio and parameters with the client". Tick items when done, tap one to edit it, or add your own. **Use this list for every new trial** saves your list as the default. Open items show as "☑ 1 to do" on the Trials list and as a warning before publishing.
 4. **Results** *(2 min)*:
    - Fill the main numbers: area cleaned, modules cleaned, spraying minutes, water used, safety incidents. Speed (m²/h) and water per m² are calculated for you.
-   - **+ Add parameter** for anything else: "Performance ratio (PR) sebelum / sesudah" (%) are ready in your saved list; or pick a standard one (weather, capacity, TDS…) or **Create a new parameter** with its name, unit, and an optional "big number" tile. New ones are saved, so next time they are one tap away. Use **✎ Edit** to rename one, and **✎ Edit list** in the picker to delete saved ones.
+   - **+ Add parameter** for anything else: "Performance ratio (PR) sebelum / sesudah" (%) are ready in your saved list; or pick a standard one (weather, capacity, drone model…) or **Create a new parameter** with its name, unit, and an optional "big number" tile. New ones are saved, so next time they are one tap away. Use **✎ Edit** to rename one, and **✎ Edit list** in the picker to delete saved ones.
+   - **Used pure water (RO/DI)** is unticked by default: the client page then says nothing about pure water, RO or TDS. Tick it only on trials that used RO; the RO unit and TDS parameters appear then.
    - Write a 2–3 sentence **summary**. Rating, power before/after, notes and next steps are under **More (optional)**.
 5. **Photos & videos** *(3 min)*:
    - Tap **Before**, then **Add photos & videos**, and select your before photos. Do the same with **After** and **During cleaning**.

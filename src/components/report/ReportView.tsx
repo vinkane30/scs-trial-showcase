@@ -107,7 +107,7 @@ export default async function ReportView({ data, lang, reportUrl, trackSlug }: P
   if (present(t.area_m2)) tiles.push({ value: n(t.area_m2!, 0), unit: "m²", label: T("areaCleaned"), hint: T("areaHint") });
   if (c.m2PerHourSpraying !== null) tiles.push({ value: n(c.m2PerHourSpraying, 0), unit: perHour, label: T("rate"), hint: T("rateHint") });
   if (present(t.modules_cleaned)) tiles.push({ value: n(t.modules_cleaned!, 0), label: T("modulesCleaned"), hint: T("modulesHint") });
-  if (c.litersPerM2 !== null) tiles.push({ value: n(c.litersPerM2, 2), unit: "L", label: T("water"), hint: T("waterHint") });
+  if (c.litersPerM2 !== null) tiles.push({ value: n(c.litersPerM2, 2), unit: "L", label: T("water"), hint: t.uses_ro ? T("waterHintRo") : T("waterHint") });
   if (present(t.safety_incidents))
     tiles.push({ value: n(t.safety_incidents!, 0), unit: t.safety_incidents === 1 ? T("incident") : T("incidents"), label: T("safety"), hint: T("safetyHint") });
   const headlinePerf = c.power ?? c.current;
@@ -186,9 +186,9 @@ export default async function ReportView({ data, lang, reportUrl, trackSlug }: P
   const waterRows: [string, React.ReactNode][] = (
     [
       [lang === "id" ? "Model drone" : "Drone model", t.drone_model],
-      [lang === "id" ? "Unit RO" : "RO unit", t.ro_unit],
-      [lang === "id" ? "TDS air sumber" : "Source water TDS", withUnit(t.source_tds_ppm, "ppm", 0)],
-      [lang === "id" ? "TDS bilasan akhir" : "Final-rinse TDS", withUnit(t.final_tds_ppm, "ppm", 0)],
+      [lang === "id" ? "Unit RO" : "RO unit", t.uses_ro ? t.ro_unit : null],
+      [lang === "id" ? "TDS air sumber" : "Source water TDS", t.uses_ro ? withUnit(t.source_tds_ppm, "ppm", 0) : null],
+      [lang === "id" ? "TDS bilasan akhir" : "Final-rinse TDS", t.uses_ro ? withUnit(t.final_tds_ppm, "ppm", 0) : null],
     ] as [string, React.ReactNode][]
   ).filter(([, v]) => present(v));
   const teamRows: [string, React.ReactNode][] = (
@@ -366,7 +366,7 @@ export default async function ReportView({ data, lang, reportUrl, trackSlug }: P
           <div className="px-4 pb-5">
             <SubHead>{T("howWeCleaned")}</SubHead>
             <ul className="grid gap-2">
-              {(["method1", "method2", "method3", "method4"] as const).map((k) => (
+              {(t.uses_ro ? (["method1", "method2", "method3", "method4"] as const) : (["method4", "method2", "method3"] as const)).map((k) => (
                 <li key={k} className="flex items-start gap-3 rounded-xl bg-soft p-3 text-[15px] font-semibold">
                   <span aria-hidden className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal text-sm text-white">
                     ✓
