@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import TrialEditor from "@/components/admin/editor/TrialEditor";
 import { requireAdmin } from "@/lib/auth";
 import { MEDIA_BUCKET, siteUrl } from "@/lib/env";
-import type { Photo, PhotoPair, Trial, Video } from "@/lib/types";
+import type { LibraryParam, Photo, PhotoPair, Trial, Video } from "@/lib/types";
 
 export const metadata = { title: "Edit trial · SCS" };
 
@@ -11,11 +11,12 @@ async function Editor({ params, searchParams }: { params: Promise<{ id: string }
   const [{ id }, { step }] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const { supabase } = await requireAdmin();
-  const [trialRes, photosRes, pairsRes, videosRes] = await Promise.all([
+  const [trialRes, photosRes, pairsRes, videosRes, settingsRes] = await Promise.all([
     supabase.from("trials").select("*").eq("id", id).maybeSingle(),
     supabase.from("photos").select("*").eq("trial_id", id).order("sort_order").order("created_at"),
     supabase.from("photo_pairs").select("*").eq("trial_id", id).order("sort_order").order("created_at"),
     supabase.from("videos").select("*").eq("trial_id", id).order("sort_order").order("created_at"),
+    supabase.from("settings").select("param_library").eq("id", 1).maybeSingle(),
   ]);
   if (!trialRes.data) notFound();
   const photos = (photosRes.data ?? []) as Photo[];
@@ -39,7 +40,8 @@ async function Editor({ params, searchParams }: { params: Promise<{ id: string }
       videos={videos}
       urls={urls}
       siteUrl={siteUrl()}
-      initialStep={step ?? "basics"}
+      initialStep={step ?? "info"}
+      library={(settingsRes.data?.param_library ?? []) as LibraryParam[]}
     />
   );
 }

@@ -6,6 +6,21 @@ export const RATING_KEYS: RatingKey[] = ["dust", "bird_droppings", "water_spots"
 
 export type NextStep = { action: string; owner?: string; date?: string };
 
+/** A parameter the admin adds to one trial (e.g. agreed with the client). */
+export type CustomParam = {
+  id: string;
+  /** Name in Bahasa Indonesia (always shown if no English name). */
+  label: string;
+  label_en?: string;
+  value: string;
+  unit?: string;
+  /** Show as a big number tile at the top of the client page. */
+  big?: boolean;
+};
+
+/** A saved parameter definition, reusable on future trials. */
+export type LibraryParam = Omit<CustomParam, "id" | "value">;
+
 export type Trial = {
   id: string;
   client_company: string;
@@ -79,6 +94,7 @@ export type Trial = {
   cta_whatsapp: string | null;
   cta_message: string | null;
   quotation_path: string | null;
+  custom_params: CustomParam[];
 };
 
 export type Photo = {
@@ -130,6 +146,7 @@ export type Settings = {
   contact_email: string | null;
   website: string | null;
   default_whatsapp: string | null;
+  param_library: LibraryParam[];
 };
 
 export type TrialStats = {

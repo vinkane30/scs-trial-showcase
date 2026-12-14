@@ -111,7 +111,7 @@ This creates one published trial called "DEMO – PT Contoh Klien" with 10 place
 npm run demo:delete
 ```
 
-You can also delete it in the app: open the trial → **7. Publish** → **Delete trial**.
+You can also delete it in the app: open the trial → **4. Publish** → **Delete trial**.
 
 ---
 
@@ -123,26 +123,28 @@ Tip: add the app to your home screen (Chrome: ⋮ → Add to Home screen; Safari
    - iPhone: set **Settings → Camera → Formats → Most Compatible** so photos and videos play everywhere.
    - Keep each video under 50 MB (about 1 minute at 1080p). The app warns you before uploading anything too big.
 2. Open the app → **+ New trial** → client, site, city, date → **Create draft & continue**. *(30 s)*
-3. **Site & area**: capacity, installation type, modules cleaned, m². *(1 min)*
-4. **Conditions**: weather, temperatures, irradiance, crew, water and TDS. *(1 min)*
-5. **Results**: spraying and on-site minutes, tap the 1–5 ratings, and enter performance and safety values if you measured them. The m²/h, L/m² and % change appear automatically. *(1 min)*
-6. **Media** *(3 min)*:
+3. **Results** *(2 min)*:
+   - Fill the main numbers: area cleaned, modules cleaned, spraying minutes, water used, safety incidents. Speed (m²/h) and water per m² are calculated for you.
+   - **+ Add parameter** for anything else: pick a standard one (weather, capacity, TDS…) or **Create a new parameter** with its name, unit, and an optional "big number" tile. New ones are saved, so next time they are one tap away. Use **✎ Edit** to rename one, and **✎ Edit list** in the picker to delete saved ones.
+   - Write a 2–3 sentence **summary**. Rating, power before/after, notes and next steps are under **More (optional)**.
+4. **Photos & videos** *(3 min)*:
    - Tap **Before**, then **Add photos & videos**, and select your before photos. Do the same with **After** and **During cleaning**.
    - Uploads run in the background. You can go to the next step straight away. If the signal drops, they retry by themselves, or tap **Retry**.
    - Tap any photo to change its category, add a caption, or make it the **cover**. Drag ⠿ to reorder.
    - **Before/After** tab → **+ New pair** → tap the before photo → tap the after photo → type a label → **Save pair**.
    - **Videos** tab: give each video a title.
-7. **Narrative**: write a 2–4 sentence summary and add observations, the recommendation and next steps. *(2 min)*
-8. Tap **Preview** at the bottom to see exactly what the client will see.
-9. **Publish** → **Publish & get link**. Then:
+5. Tap **Preview** at the bottom to see exactly what the client will see.
+6. **Publish** → **Publish & get link**. Then:
    - **Share via WhatsApp** opens WhatsApp with the link (and the PIN, if you set one);
    - or **Copy link**, or **Show QR code** (download the PNG for a printed report or a slide).
    - Optional: set a 4–6 digit **PIN** and/or an **expiry date**.
-10. Back on the **Trials** list, each card shows 👁 views and ▶ video plays, so you know when the client opened it.
+7. Back on the **Trials** list, each card shows 👁 views and ▶ video plays, so you know when the client opened it.
 
 Everything you type is saved as you go. If you lose signal on a roof, the changes wait on your phone and are sent when you're back online ("Offline – kept on phone").
 
-**Repeat visit at the same client?** Open the old trial → **Publish** → **Duplicate for a repeat visit**. The client, site and system details are copied into a new draft.
+**Repeat visit at the same client?** Open the old trial → **Publish** → **Duplicate for a repeat visit**. The client, site and system details, and your custom parameter names, are copied into a new draft.
+
+**What the client sees:** the logo, the summary, big-number tiles (each with a one-line explanation), before/after, videos, photos, and the recommendation. All other data is folded under **Full Details**, and it is printed in full when they save the PDF.
 
 **Unpublish** makes the link show "This report is no longer available". Publishing again brings back the same link.
 

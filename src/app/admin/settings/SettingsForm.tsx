@@ -32,12 +32,8 @@ export default function SettingsForm({ initial, logoUrl }: { initial: Settings; 
       <section className="rounded-2xl border border-line bg-white p-4">
         <h2 className="mb-2 text-lg font-bold text-navy">Logo</h2>
         <div className="mb-3 flex h-20 items-center justify-center rounded-xl bg-navy p-3">
-          {logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logo} alt="Logo" className="h-full w-auto rounded bg-white/95 object-contain p-1" />
-          ) : (
-            <span className="rounded-lg bg-white px-3 py-1 text-xl font-extrabold text-navy">SCS</span>
-          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={logo ?? "/brand/scs-logo.webp"} alt="Logo" className="h-full w-auto rounded bg-white object-contain p-1" />
         </div>
         <input
           ref={fileRef}
@@ -67,7 +63,7 @@ export default function SettingsForm({ initial, logoUrl }: { initial: Settings; 
         />
         <div className="grid grid-cols-2 gap-2">
           <button type="button" className="btn btn-outline" onClick={() => fileRef.current?.click()}>
-            {logo ? "Replace logo" : "Upload logo"}
+            {logo ? "Replace logo" : "Use a different logo"}
           </button>
           {logo && (
             <button
@@ -85,7 +81,7 @@ export default function SettingsForm({ initial, logoUrl }: { initial: Settings; 
             </button>
           )}
         </div>
-        <p className="mt-2 text-sm text-muted">PNG or SVG with a transparent background works best. Shown on a white badge.</p>
+        <p className="mt-2 text-sm text-muted">{logo ? "Remove it to go back to the SCS Karya Nusantara logo." : "The SCS Karya Nusantara logo is built in. Upload only if you want a different one."}</p>
       </section>
 
       <section className="space-y-4 rounded-2xl border border-line bg-white p-4">
@@ -100,7 +96,7 @@ export default function SettingsForm({ initial, logoUrl }: { initial: Settings; 
               onChange={(e) => setS((x) => ({ ...x, [key]: e.target.value }))}
               onBlur={(e) => {
                 const v = e.target.value.trim();
-                if (v !== ((initial[key] as string | null) ?? "")) void save({ [key]: key === "company_name" ? v || "SCS" : v || null });
+                if (v !== ((initial[key] as string | null) ?? "")) void save({ [key]: key === "company_name" ? v || "SCS Karya Nusantara" : v || null });
               }}
             />
           </label>

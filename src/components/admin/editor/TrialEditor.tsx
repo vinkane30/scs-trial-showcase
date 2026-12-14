@@ -2,22 +2,20 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BASICS, CONDITIONS, CREW, RATING_LABELS, RECOMMENDATION, RESULTS_TIME, SAFETY, SITE_SYSTEM, TRIAL_AREA, WATER_EQUIPMENT, type FieldDef } from "@/lib/fields";
+import { CORE_RESULTS, INFO, RATING_LABELS, RECOMMENDATION, type FieldDef } from "@/lib/fields";
 import { calculate, fmtNum, fmtPct } from "@/lib/calc";
-import { RATING_KEYS, type NextStep, type Photo, type PhotoPair, type Trial, type Video } from "@/lib/types";
-import { Fields, RatingInput, Section, TextList } from "./inputs";
+import { RATING_KEYS, type LibraryParam, type NextStep, type Photo, type PhotoPair, type Trial, type Video } from "@/lib/types";
+import { Fields, More, RatingInput, Section, TextList } from "./inputs";
+import ParamsSection from "./ParamsSection";
 import { useAutosave, type SaveStatus } from "./useAutosave";
 import { MediaProvider, useMedia } from "./media/MediaProvider";
 import MediaStep from "./media/MediaStep";
 import PublishStep from "./PublishStep";
 
 export const STEPS = [
-  { id: "basics", label: "Basics" },
-  { id: "site", label: "Site & area" },
-  { id: "conditions", label: "Conditions" },
+  { id: "info", label: "Info" },
   { id: "results", label: "Results" },
-  { id: "media", label: "Media" },
-  { id: "narrative", label: "Narrative" },
+  { id: "media", label: "Photos & videos" },
   { id: "publish", label: "Publish" },
 ] as const;
 type StepId = (typeof STEPS)[number]["id"];
@@ -30,6 +28,7 @@ export type EditorProps = {
   urls: Record<string, string>;
   siteUrl: string;
   initialStep: string;
+  library: LibraryParam[];
 };
 
 const num = (key: keyof Trial, en: string, unit: string, int = false): FieldDef => ({ key, type: int ? "int" : "number", label: { en, id: en }, unit });
@@ -70,9 +69,9 @@ export default function TrialEditor(props: EditorProps) {
   );
 }
 
-function EditorInner({ trial: initial, siteUrl, initialStep }: EditorProps) {
+function EditorInner({ trial: initial, siteUrl, initialStep, library }: EditorProps) {
   const { trial, set, status, flush, patchLocal } = useAutosave(initial);
-  const [step, setStep] = useState<StepId>(STEPS.some((s) => s.id === initialStep) ? (initialStep as StepId) : "basics");
+  const [step, setStep] = useState<StepId>(STEPS.some((s) => s.id === initialStep) ? (initialStep as StepId) : "info");
   const idx = STEPS.findIndex((s) => s.id === step);
 
   // Keep the step in the URL (without a server round trip) so a reload returns to the same place.
@@ -124,42 +123,15 @@ function EditorInner({ trial: initial, siteUrl, initialStep }: EditorProps) {
       </div>
 
       <div className="space-y-4 px-3 pt-4">
-        {step === "basics" && (
-          <Section title="Basics">
-            <Fields defs={BASICS} trial={trial} set={set} />
+        {step === "info" && (
+          <Section title="Trial info">
+            <Fields defs={INFO} trial={trial} set={set} />
           </Section>
         )}
 
-        {step === "site" && (
-          <>
-            <Section title="Site & system">
-              <Fields defs={SITE_SYSTEM} trial={trial} set={set} />
-            </Section>
-            <Section title="Trial area">
-              <Fields defs={TRIAL_AREA} trial={trial} set={set} />
-            </Section>
-          </>
-        )}
-
-        {step === "conditions" && (
-          <>
-            <Section title="Conditions">
-              <Fields defs={CONDITIONS} trial={trial} set={set} />
-            </Section>
-            <Section title="Crew">
-              <Fields defs={CREW} trial={trial} set={set} />
-            </Section>
-            <Section title="Water & equipment">
-              <Fields defs={WATER_EQUIPMENT} trial={trial} set={set} />
-            </Section>
-          </>
-        )}
-
-        {step === "results" && <ResultsStep trial={trial} set={set} />}
+        {step === "results" && <ResultsStep trial={trial} set={set} library={library} />}
 
         {step === "media" && <MediaStep trial={trial} set={set} />}
-
-        {step === "narrative" && <NarrativeStep trial={trial} set={set} />}
 
         {step === "publish" && <PublishStep trial={trial} set={set} patchLocal={patchLocal} flush={flush} siteUrl={siteUrl} />}
       </div>
@@ -189,29 +161,80 @@ function EditorInner({ trial: initial, siteUrl, initialStep }: EditorProps) {
 
 type StepProps = { trial: Trial; set: <K extends keyof Trial>(key: K, value: Trial[K]) => void };
 
-function ResultsStep({ trial, set }: StepProps) {
+const filled = (...vals: unknown[]) => vals.some((v) => v !== null && v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0));
+
+function ResultsStep({ trial, set, library }: StepProps & { library: LibraryParam[] }) {
   const c = calculate(trial);
-  const calcRows: [string, string | null][] = [
-    ["m²/h (spraying)", c.m2PerHourSpraying !== null ? fmtNum(c.m2PerHourSpraying, "en") : null],
-    ["m²/h (incl. setup)", c.m2PerHourOnsite !== null ? fmtNum(c.m2PerHourOnsite, "en") : null],
-    ["Water L/m²", c.litersPerM2 !== null ? fmtNum(c.litersPerM2, "en", 2) : null],
-    ["String current change", c.current ? fmtPct(c.current.pct, "en") : null],
-    ["String power change", c.power ? fmtPct(c.power.pct, "en") : null],
+  const auto: [string, string | null, string][] = [
+    ["Speed", c.m2PerHourSpraying !== null ? `${fmtNum(c.m2PerHourSpraying, "en", 0)} m²/h` : null, "needs area + spraying time"],
+    ["Water per m²", c.litersPerM2 !== null ? `${fmtNum(c.litersPerM2, "en", 2)} L/m²` : null, "needs area + water used"],
   ];
+  const steps: NextStep[] = trial.next_steps ?? [];
+  const setNext = (i: number, patch: Partial<NextStep>) => set("next_steps", steps.map((s, j) => (j === i ? { ...s, ...patch } : s)));
+  const ratings = trial.visual_ratings ?? {};
+
   return (
     <>
-      <Section title="Time">
-        <Fields defs={RESULTS_TIME} trial={trial} set={set} />
+      <Section title="Main results" hint="Fill what you have. Empty fields are not shown to the client.">
+        <Fields defs={CORE_RESULTS} trial={trial} set={set} />
+        <div className="mt-4 rounded-xl bg-soft p-3">
+          <p className="mb-1 text-sm font-bold text-navy">Calculated for you</p>
+          {auto.map(([k, v, need]) => (
+            <p key={k} className="flex justify-between py-0.5">
+              <span>{k}</span>
+              <b className={v ? "" : "font-normal text-muted"}>{v ?? need}</b>
+            </p>
+          ))}
+        </div>
       </Section>
-      <Section title="Visual rating (1 = poor, 5 = excellent)" hint="Tap again to clear. Leave empty to hide.">
+
+      <ParamsSection trial={trial} set={set} initialLibrary={library} />
+
+      <Section title="Summary for the client" hint="2–3 simple sentences. Shown at the top of the client page.">
+        <textarea
+          rows={4}
+          className="field-input"
+          aria-label="Summary"
+          placeholder="Contoh: Drone membersihkan 450 m² dalam 30 menit tanpa ada yang naik ke atap. Panel bersih merata dan tidak ada bercak air."
+          value={trial.summary ?? ""}
+          onChange={(e) => set("summary", e.target.value === "" ? null : e.target.value)}
+        />
+      </Section>
+
+      <h2 className="px-1 pt-2 text-sm font-bold uppercase tracking-wide text-muted">More (optional)</h2>
+
+      <More title="Recommendation & next steps" hasData={filled(trial.rec_frequency, trial.rec_program, trial.rec_first_visit_month, steps)}>
+        <Fields defs={RECOMMENDATION} trial={trial} set={set} />
+        <p className="mb-2 mt-5 font-bold">Next steps</p>
+        <div className="space-y-3">
+          {steps.map((s, i) => (
+            <div key={i} className="space-y-2 rounded-xl border border-line p-3">
+              <input className="field-input" placeholder="Action" aria-label="Action" value={s.action} onChange={(e) => setNext(i, { action: e.target.value })} />
+              <div className="grid grid-cols-2 gap-2">
+                <input className="field-input" placeholder="Owner" aria-label="Owner" value={s.owner ?? ""} onChange={(e) => setNext(i, { owner: e.target.value })} />
+                <input className="field-input" type="date" aria-label="Date" value={s.date ?? ""} onChange={(e) => setNext(i, { date: e.target.value })} />
+              </div>
+              <button type="button" className="btn btn-ghost w-full text-red-700" onClick={() => set("next_steps", steps.filter((_, j) => j !== i))}>
+                Remove
+              </button>
+            </div>
+          ))}
+          <button type="button" className="btn btn-outline w-full" onClick={() => set("next_steps", [...steps, { action: "" }])}>
+            + Add next step
+          </button>
+        </div>
+      </More>
+
+      <More title="Visual rating (1–5)" hasData={Object.keys(ratings).length > 0}>
+        <p className="mb-3 text-sm text-muted">1 = poor, 5 = excellent. Tap again to clear.</p>
         <div className="space-y-3">
           {RATING_KEYS.map((k) => (
             <RatingInput
               key={k}
               label={RATING_LABELS[k].en}
-              value={trial.visual_ratings?.[k]}
+              value={ratings[k]}
               onChange={(v) => {
-                const next = { ...(trial.visual_ratings ?? {}) };
+                const next = { ...ratings };
                 if (v === undefined) delete next[k];
                 else next[k] = v;
                 set("visual_ratings", next);
@@ -219,8 +242,13 @@ function ResultsStep({ trial, set }: StepProps) {
             />
           ))}
         </div>
-      </Section>
-      <Section title="Performance before / after (optional)" hint="% change shows only when both before and after are filled.">
+      </More>
+
+      <More
+        title="Power / current before & after"
+        hasData={filled(trial.perf_current_before_a, trial.perf_current_after_a, trial.perf_power_before_kw, trial.perf_power_after_kw)}
+      >
+        <p className="mb-3 text-sm text-muted">The % change shows only when both before and after are filled.</p>
         <div className="space-y-5">
           <div>
             <p className="mb-2 font-bold">String current</p>
@@ -236,67 +264,21 @@ function ResultsStep({ trial, set }: StepProps) {
               <Fields defs={[num("perf_power_after_kw", "After", "kW"), num("perf_power_after_irr", "Irradiance", "W/m²")]} trial={trial} set={set} />
             </div>
           </div>
+          {(c.current || c.power) && (
+            <p className="rounded-xl bg-soft p-3">
+              {c.current && <>Current: <b>{fmtPct(c.current.pct, "en")}</b> </>}
+              {c.power && <>Power: <b>{fmtPct(c.power.pct, "en")}</b></>}
+            </p>
+          )}
         </div>
-      </Section>
-      <Section title="Safety">
-        <Fields defs={SAFETY} trial={trial} set={set} />
-      </Section>
-      <Section title="Auto-calculated" hint="Shown on the client page only when the inputs exist.">
-        <dl className="divide-y divide-line">
-          {calcRows.map(([k, v]) => (
-            <div key={k} className="flex justify-between py-2">
-              <dt>{k}</dt>
-              <dd className={v ? "font-bold" : "text-muted"}>{v ?? "needs inputs"}</dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
-    </>
-  );
-}
+      </More>
 
-function NarrativeStep({ trial, set }: StepProps) {
-  const steps: NextStep[] = trial.next_steps ?? [];
-  const setStep = (i: number, patch: Partial<NextStep>) => set("next_steps", steps.map((s, j) => (j === i ? { ...s, ...patch } : s)));
-  return (
-    <>
-      <Section title="Summary" hint="2–4 sentences. Shown near the top of the client page.">
-        <textarea
-          rows={5}
-          className="field-input"
-          aria-label="Summary"
-          value={trial.summary ?? ""}
-          onChange={(e) => set("summary", e.target.value === "" ? null : e.target.value)}
-        />
-      </Section>
-      <Section title="Observations">
+      <More title="Notes: observations & limitations" hasData={filled(trial.observations, trial.limitations)}>
+        <p className="mb-2 font-bold">Observations</p>
         <TextList items={trial.observations ?? []} onChange={(v) => set("observations", v)} addLabel="Add observation" />
-      </Section>
-      <Section title="Limitations">
+        <p className="mb-2 mt-5 font-bold">Limitations</p>
         <TextList items={trial.limitations ?? []} onChange={(v) => set("limitations", v)} addLabel="Add limitation" />
-      </Section>
-      <Section title="Recommendation">
-        <Fields defs={RECOMMENDATION} trial={trial} set={set} />
-      </Section>
-      <Section title="Next steps">
-        <div className="space-y-3">
-          {steps.map((s, i) => (
-            <div key={i} className="space-y-2 rounded-xl border border-line p-3">
-              <input className="field-input" placeholder="Action" aria-label="Action" value={s.action} onChange={(e) => setStep(i, { action: e.target.value })} />
-              <div className="grid grid-cols-2 gap-2">
-                <input className="field-input" placeholder="Owner" aria-label="Owner" value={s.owner ?? ""} onChange={(e) => setStep(i, { owner: e.target.value })} />
-                <input className="field-input" type="date" aria-label="Date" value={s.date ?? ""} onChange={(e) => setStep(i, { date: e.target.value })} />
-              </div>
-              <button type="button" className="btn btn-ghost w-full text-red-700" onClick={() => set("next_steps", steps.filter((_, j) => j !== i))}>
-                Remove
-              </button>
-            </div>
-          ))}
-          <button type="button" className="btn btn-outline w-full" onClick={() => set("next_steps", [...steps, { action: "" }])}>
-            + Add next step
-          </button>
-        </div>
-      </Section>
+      </More>
     </>
   );
 }

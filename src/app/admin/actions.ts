@@ -46,7 +46,7 @@ export async function createTrial(_prev: { error?: string } | undefined, formDat
     .single();
   if (error || !data) return { error: error?.message ?? "Could not create the trial." };
   revalidatePath("/admin");
-  redirect(`/admin/trials/${data.id}?step=site`);
+  redirect(`/admin/trials/${data.id}?step=results`);
 }
 
 /** Copies client + site/system info into a new draft for a repeat visit. */
@@ -55,7 +55,7 @@ export async function duplicateTrial(id: string) {
   const { data: src, error } = await supabase
     .from("trials")
     .select(
-      "client_company, site_name, city, capacity_kwp, installation_type, roof_type, roof_height_m, module_brand_model, tilt_deg, total_modules, drone_model, ro_unit, cta_whatsapp, cta_message",
+      "client_company, site_name, city, capacity_kwp, installation_type, roof_type, roof_height_m, module_brand_model, tilt_deg, total_modules, drone_model, ro_unit, cta_whatsapp, cta_message, custom_params",
     )
     .eq("id", id)
     .single();
@@ -63,12 +63,13 @@ export async function duplicateTrial(id: string) {
   const today = new Date().toISOString().slice(0, 10);
   const { data, error: insErr } = await supabase
     .from("trials")
-    .insert({ ...src, trial_date: today })
+    // Keep the custom parameter names for the repeat visit, but not last time's values.
+    .insert({ ...src, custom_params: ((src.custom_params ?? []) as { value: string }[]).map((p) => ({ ...p, value: "" })), trial_date: today })
     .select("id")
     .single();
   if (insErr || !data) throw new Error(insErr?.message ?? "Could not duplicate");
   revalidatePath("/admin");
-  redirect(`/admin/trials/${data.id}?step=basics`);
+  redirect(`/admin/trials/${data.id}?step=info`);
 }
 
 async function removeFolder(prefix: string) {

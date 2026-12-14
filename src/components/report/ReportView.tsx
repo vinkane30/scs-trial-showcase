@@ -4,11 +4,12 @@ import { CATEGORY_LABELS, INSTALLATION_TYPES, RATING_LABELS, defaultCtaMessage, 
 import { fmtDate, fmtDuration, fmtMonth } from "@/lib/format";
 import { makeT } from "@/lib/i18n";
 import type { ReportData } from "@/lib/report";
-import { PHOTO_CATEGORIES, RATING_KEYS, type Photo } from "@/lib/types";
+import { PHOTO_CATEGORIES, RATING_KEYS, type CustomParam, type Photo } from "@/lib/types";
 import Img, { srcSet } from "./Img";
 import Gallery, { type GalleryGroup } from "./Gallery";
 import LangToggle from "./LangToggle";
 import PairsCarousel, { type ImgData, type PairData } from "./PairsCarousel";
+import OpenDetailsOnPrint from "./OpenDetailsOnPrint";
 import PrintButton from "./PrintButton";
 import VideoList, { type VideoData } from "./VideoList";
 
@@ -64,17 +65,29 @@ function Rows({ rows }: { rows: [string, React.ReactNode][] }) {
   );
 }
 
-function Tile({ value, unit, label }: { value: string; unit?: string; label: string }) {
+type TileData = { value: string; unit?: string; label: string; hint?: string };
+
+function Tile({ value, unit, label, hint }: TileData) {
   return (
-    <div className="stat-tile flex min-h-[104px] flex-col justify-between rounded-2xl bg-navy p-4 text-white">
-      <p className="text-[28px] font-extrabold leading-none tracking-tight">
+    <div className="stat-tile flex min-h-[112px] flex-col justify-between rounded-2xl bg-navy p-4 text-white">
+      <p className="text-[28px] font-extrabold leading-none tracking-tight break-words">
         {value}
         {unit && <span className="ml-1 text-base font-bold opacity-85">{unit}</span>}
       </p>
-      <p className="mt-2 text-[14px] font-semibold leading-snug opacity-90">{label}</p>
+      <div className="mt-2">
+        <p className="text-[15px] font-bold leading-snug">{label}</p>
+        {hint && <p className="mt-0.5 text-[13px] leading-snug opacity-80">{hint}</p>}
+      </div>
     </div>
   );
 }
+
+function SubHead({ children }: { children: React.ReactNode }) {
+  return <h3 className="mb-2 mt-6 font-bold text-navy first:mt-0">{children}</h3>;
+}
+
+const paramLabel = (p: CustomParam, lang: Lang) => (lang === "en" ? p.label_en || p.label : p.label);
+const paramValue = (p: CustomParam) => (p.unit ? `${p.value.trim()} ${p.unit}` : p.value.trim());
 
 export default async function ReportView({ data, lang, reportUrl, trackSlug }: Props) {
   const { trial: t, photos, pairs, videos, settings, urls, quotationUrl } = data;
@@ -87,22 +100,28 @@ export default async function ReportView({ data, lang, reportUrl, trackSlug }: P
   // ---- Hero
   const cover = photos.find((p) => p.id === t.cover_photo_id) ?? photos.find((p) => p.category === "during") ?? photos.find((p) => p.category === "after") ?? null;
   const logoUrl = settings?.logo_path ? urls[settings.logo_path] : null;
+  const companyName = settings?.company_name || "SCS Karya Nusantara";
 
-  // ---- Stat tiles (only what exists)
-  const tiles: { value: string; unit?: string; label: string }[] = [];
-  if (present(t.modules_cleaned)) tiles.push({ value: n(t.modules_cleaned!, 0), label: T("modulesCleaned") });
-  if (present(t.area_m2)) tiles.push({ value: n(t.area_m2!, 0), unit: "m²", label: T("areaCleaned") });
-  if (c.m2PerHourSpraying !== null) tiles.push({ value: n(c.m2PerHourSpraying, 0), unit: perHour, label: T("rate") });
-  if (c.litersPerM2 !== null) tiles.push({ value: n(c.litersPerM2, 2), unit: "L/m²", label: T("water") });
+  // ---- Stat tiles (only what exists), each with a plain-language line
+  const tiles: TileData[] = [];
+  if (present(t.area_m2)) tiles.push({ value: n(t.area_m2!, 0), unit: "m²", label: T("areaCleaned"), hint: T("areaHint") });
+  if (c.m2PerHourSpraying !== null) tiles.push({ value: n(c.m2PerHourSpraying, 0), unit: perHour, label: T("rate"), hint: T("rateHint") });
+  if (present(t.modules_cleaned)) tiles.push({ value: n(t.modules_cleaned!, 0), label: T("modulesCleaned"), hint: T("modulesHint") });
+  if (c.litersPerM2 !== null) tiles.push({ value: n(c.litersPerM2, 2), unit: "L", label: T("water"), hint: T("waterHint") });
   if (present(t.safety_incidents))
-    tiles.push({ value: n(t.safety_incidents!, 0), unit: t.safety_incidents === 1 ? T("incident") : T("incidents"), label: T("safety") });
+    tiles.push({ value: n(t.safety_incidents!, 0), unit: t.safety_incidents === 1 ? T("incident") : T("incidents"), label: T("safety"), hint: T("safetyHint") });
   const headlinePerf = c.power ?? c.current;
-  if (headlinePerf) tiles.push({ value: fmtPct(headlinePerf.pct, lang), label: c.power ? T("powerChange") : T("currentChange") });
+  if (headlinePerf)
+    tiles.push({ value: fmtPct(headlinePerf.pct, lang), label: c.power ? T("powerChange") : T("currentChange"), hint: c.power ? T("perfHint") : T("currentHint") });
+  const customParams = (t.custom_params ?? []).filter((p) => present(p.label) && present(p.value));
+  for (const p of customParams.filter((p) => p.big)) tiles.push({ value: p.value.trim(), unit: p.unit, label: paramLabel(p, lang) });
+  const extraRows: [string, React.ReactNode][] = customParams.filter((p) => !p.big).map((p) => [paramLabel(p, lang), paramValue(p)]);
 
   const resultRows: [string, React.ReactNode][] = [];
   if (c.m2PerHourOnsite !== null) resultRows.push([T("rateOnsite"), `${n(c.m2PerHourOnsite, 0)} ${perHour}`]);
   if (present(t.spraying_min)) resultRows.push([T("sprayingTime"), `${n(t.spraying_min!, 0)} ${T("minutes")}`]);
   if (present(t.onsite_min)) resultRows.push([T("onsiteTime"), `${n(t.onsite_min!, 0)} ${T("minutes")}`]);
+  if (present(t.water_used_l)) resultRows.push([lang === "id" ? "Total air digunakan" : "Total water used", `${n(t.water_used_l!, 0)} L`]);
 
   const ratings = RATING_KEYS.filter((k) => present(t.visual_ratings?.[k]));
 
@@ -170,7 +189,6 @@ export default async function ReportView({ data, lang, reportUrl, trackSlug }: P
       [lang === "id" ? "Unit RO" : "RO unit", t.ro_unit],
       [lang === "id" ? "TDS air sumber" : "Source water TDS", withUnit(t.source_tds_ppm, "ppm", 0)],
       [lang === "id" ? "TDS bilasan akhir" : "Final-rinse TDS", withUnit(t.final_tds_ppm, "ppm", 0)],
-      [lang === "id" ? "Air digunakan" : "Water used", withUnit(t.water_used_l, "L", 0)],
     ] as [string, React.ReactNode][]
   ).filter(([, v]) => present(v));
   const teamRows: [string, React.ReactNode][] = (
@@ -211,12 +229,7 @@ export default async function ReportView({ data, lang, reportUrl, trackSlug }: P
         )}
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy/70 via-navy/40 to-navy/95" />
         <div className="flex items-center justify-between px-4 pt-4">
-          {logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt={settings.company_name || "SCS"} className="h-10 w-auto max-w-[160px] rounded bg-white/95 object-contain p-1" />
-          ) : (
-            <span className="rounded-lg bg-white px-3 py-1 text-xl font-extrabold tracking-wide text-navy">SCS</span>
-          )}
+          <Logo url={logoUrl} alt={companyName} className="h-20" />
           <LangToggle lang={lang} />
         </div>
         <div className={`px-4 pb-7 ${cover ? "pt-36" : "pt-10"}`}>
@@ -231,50 +244,15 @@ export default async function ReportView({ data, lang, reportUrl, trackSlug }: P
         </div>
       </header>
 
-      {/* 2. Key results */}
-      {(tiles.length > 0 || present(t.summary) || ratings.length > 0 || resultRows.length > 0 || c.current || c.power) && (
+      {/* 2. Key results: summary + big numbers */}
+      {(tiles.length > 0 || present(t.summary)) && (
         <Section id="results" title={T("keyResults")}>
           {present(t.summary) && <p className="mb-5 whitespace-pre-line text-[17px] leading-relaxed">{t.summary}</p>}
           {tiles.length > 0 && (
             <div className="tiles grid grid-cols-2 gap-3">
-              {tiles.slice(0, 6).map((tile) => (
+              {tiles.map((tile) => (
                 <Tile key={tile.label} {...tile} />
               ))}
-            </div>
-          )}
-          {resultRows.length > 0 && (
-            <div className="mt-4">
-              <Rows rows={resultRows} />
-            </div>
-          )}
-          {ratings.length > 0 && (
-            <div className="mt-5 break-inside-avoid">
-              <h3 className="mb-2 font-bold text-navy">{T("visualRating")}</h3>
-              <ul className="space-y-2">
-                {ratings.map((k) => {
-                  const v = t.visual_ratings[k]!;
-                  return (
-                    <li key={k} className="flex items-center gap-3">
-                      <span className="w-[42%] text-[15px]">{RATING_LABELS[k][lang]}</span>
-                      <span className="flex flex-1 gap-1" aria-hidden>
-                        {[1, 2, 3, 4, 5].map((i) => (
-                          <span key={i} className={`h-3 flex-1 rounded-full ${i <= v ? "bg-teal" : "bg-soft"}`} />
-                        ))}
-                      </span>
-                      <span className="w-9 text-right font-bold">{v}/5</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          )}
-          {(c.current || c.power) && (
-            <div className="mt-5 break-inside-avoid">
-              <h3 className="mb-2 font-bold text-navy">{T("performance")}</h3>
-              <div className="space-y-3">
-                {c.current && <PerfRow label={T("currentChange")} p={c.current} lang={lang} T={T} />}
-                {c.power && <PerfRow label={T("powerChange")} p={c.power} lang={lang} T={T} />}
-              </div>
             </div>
           )}
         </Section>
@@ -346,115 +324,168 @@ export default async function ReportView({ data, lang, reportUrl, trackSlug }: P
         </Section>
       )}
 
-      {/* 6. How we cleaned + conditions */}
-      <Section id="method" title={T("howWeCleaned")}>
-        <ul className="grid gap-2">
-          {(["method1", "method2", "method3", "method4"] as const).map((k) => (
-            <li key={k} className="flex items-start gap-3 rounded-xl bg-soft p-3 text-[16px] font-semibold">
-              <span aria-hidden className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal text-sm text-white">
-                ✓
-              </span>
-              {T(k)}
-            </li>
-          ))}
-        </ul>
-        {condRows.length > 0 && (
-          <>
-            <h3 className="mb-2 mt-6 font-bold text-navy">{T("trialConditions")}</h3>
-            <Rows rows={condRows} />
-          </>
-        )}
-        {waterRows.length > 0 && (
-          <>
-            <h3 className="mb-2 mt-6 font-bold text-navy">{T("waterEquipment")}</h3>
-            <Rows rows={waterRows} />
-          </>
-        )}
-        {siteRows.length > 0 && (
-          <>
-            <h3 className="mb-2 mt-6 font-bold text-navy">{T("siteSystem")}</h3>
-            <Rows rows={siteRows} />
-          </>
-        )}
-        {areaRows.length > 0 && (
-          <>
-            <h3 className="mb-2 mt-6 font-bold text-navy">{T("trialArea")}</h3>
-            <Rows rows={areaRows} />
-          </>
-        )}
-        {teamRows.length > 0 && (
-          <>
-            <h3 className="mb-2 mt-6 font-bold text-navy">{T("team")}</h3>
-            <Rows rows={teamRows} />
-          </>
-        )}
-      </Section>
-
-      {/* 7. Safety */}
-      {safetyItems.length > 0 && (
-        <Section id="safety" title={T("safety")} className="bg-soft">
-          <ul className="space-y-2">
-            {safetyItems.map((s) => (
-              <li key={s} className="flex items-start gap-3 rounded-xl bg-white p-3 text-[16px] font-semibold">
-                <span aria-hidden className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal text-sm text-white">
-                  ✓
-                </span>
-                <span className="whitespace-pre-line">{s}</span>
-              </li>
-            ))}
-          </ul>
+      {/* 6. Recommendation + next steps */}
+      {(recRows.length > 0 || nextSteps.length > 0) && (
+        <Section id="next-steps" title={T("recAndNext")}>
+          {recRows.length > 0 && <Rows rows={recRows} />}
+          {nextSteps.length > 0 && (
+            <ol className={`space-y-2 ${recRows.length ? "mt-4" : ""}`}>
+              {nextSteps.map((s, i) => (
+                <li key={i} className="flex gap-3 rounded-xl border border-line p-3">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-white">{i + 1}</span>
+                  <div>
+                    <p className="font-semibold">{s.action}</p>
+                    {(present(s.owner) || present(s.date)) && (
+                      <p className="text-sm text-muted">
+                        {present(s.owner) && `${T("owner")}: ${s.owner}`}
+                        {present(s.owner) && present(s.date) && " · "}
+                        {present(s.date) && fmtDate(s.date, lang)}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
         </Section>
       )}
 
-      {/* 8. Observations, recommendation, next steps */}
-      {observations.length > 0 && (
-        <Section id="observations" title={T("observations")}>
-          <ul className="list-disc space-y-2 pl-5 text-[16px] leading-relaxed marker:text-teal">
-            {observations.map((o, i) => (
-              <li key={i} className="whitespace-pre-line">
-                {o}
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-      {limitations.length > 0 && (
-        <Section id="limitations" title={T("limitations")}>
-          <ul className="list-disc space-y-2 pl-5 text-[16px] leading-relaxed marker:text-muted">
-            {limitations.map((o, i) => (
-              <li key={i} className="whitespace-pre-line">
-                {o}
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-      {recRows.length > 0 && (
-        <Section id="recommendation" title={T("recommendation")} className="bg-soft">
-          <Rows rows={recRows} />
-        </Section>
-      )}
-      {nextSteps.length > 0 && (
-        <Section id="next-steps" title={T("nextSteps")}>
-          <ol className="space-y-2">
-            {nextSteps.map((s, i) => (
-              <li key={i} className="flex gap-3 rounded-xl border border-line p-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-white">{i + 1}</span>
-                <div>
-                  <p className="font-semibold">{s.action}</p>
-                  {(present(s.owner) || present(s.date)) && (
-                    <p className="text-sm text-muted">
-                      {present(s.owner) && `${T("owner")}: ${s.owner}`}
-                      {present(s.owner) && present(s.date) && " · "}
-                      {present(s.date) && fmtDate(s.date, lang)}
-                    </p>
-                  )}
+      <OpenDetailsOnPrint />
+      {/* 7. Everything else, folded away so the page stays simple */}
+      <section id="details" className="report-section px-4 py-6">
+        <details className="report-details group rounded-2xl border border-line">
+          <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3">
+            <span className="flex-1">
+              <span className="block text-[20px] font-extrabold text-navy">{T("allDetails")}</span>
+              <span className="block text-[14px] text-muted">{T("allDetailsHint")}</span>
+            </span>
+            <span aria-hidden className="text-2xl text-navy transition-transform group-open:rotate-180">
+              ⌄
+            </span>
+          </summary>
+          <div className="px-4 pb-5">
+            <SubHead>{T("howWeCleaned")}</SubHead>
+            <ul className="grid gap-2">
+              {(["method1", "method2", "method3", "method4"] as const).map((k) => (
+                <li key={k} className="flex items-start gap-3 rounded-xl bg-soft p-3 text-[15px] font-semibold">
+                  <span aria-hidden className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal text-sm text-white">
+                    ✓
+                  </span>
+                  {T(k)}
+                </li>
+              ))}
+            </ul>
+            {extraRows.length > 0 && (
+              <>
+                <SubHead>{T("extraData")}</SubHead>
+                <Rows rows={extraRows} />
+              </>
+            )}
+            {resultRows.length > 0 && (
+              <>
+                <SubHead>{T("keyResults")}</SubHead>
+                <Rows rows={resultRows} />
+              </>
+            )}
+            {(c.current || c.power) && (
+              <div className="break-inside-avoid">
+                <SubHead>{T("performance")}</SubHead>
+                <div className="space-y-3">
+                  {c.current && <PerfRow label={T("currentChange")} p={c.current} lang={lang} T={T} />}
+                  {c.power && <PerfRow label={T("powerChange")} p={c.power} lang={lang} T={T} />}
                 </div>
-              </li>
-            ))}
-          </ol>
-        </Section>
-      )}
+              </div>
+            )}
+            {ratings.length > 0 && (
+              <div className="break-inside-avoid">
+                <SubHead>{T("visualRating")}</SubHead>
+                <ul className="space-y-2">
+                  {ratings.map((k) => {
+                    const v = t.visual_ratings[k]!;
+                    return (
+                      <li key={k} className="flex items-center gap-3">
+                        <span className="w-[42%] text-[15px]">{RATING_LABELS[k][lang]}</span>
+                        <span className="flex flex-1 gap-1" aria-hidden>
+                          {[1, 2, 3, 4, 5].map((i) => (
+                            <span key={i} className={`h-3 flex-1 rounded-full ${i <= v ? "bg-teal" : "bg-soft"}`} />
+                          ))}
+                        </span>
+                        <span className="w-9 text-right font-bold">{v}/5</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+            {condRows.length > 0 && (
+              <>
+                <SubHead>{T("trialConditions")}</SubHead>
+                <Rows rows={condRows} />
+              </>
+            )}
+            {waterRows.length > 0 && (
+              <>
+                <SubHead>{T("waterEquipment")}</SubHead>
+                <Rows rows={waterRows} />
+              </>
+            )}
+            {siteRows.length > 0 && (
+              <>
+                <SubHead>{T("siteSystem")}</SubHead>
+                <Rows rows={siteRows} />
+              </>
+            )}
+            {areaRows.length > 0 && (
+              <>
+                <SubHead>{T("trialArea")}</SubHead>
+                <Rows rows={areaRows} />
+              </>
+            )}
+            {teamRows.length > 0 && (
+              <>
+                <SubHead>{T("team")}</SubHead>
+                <Rows rows={teamRows} />
+              </>
+            )}
+            {safetyItems.length > 0 && (
+              <>
+                <SubHead>{T("safety")}</SubHead>
+                <ul className="space-y-1 text-[15px]">
+                  {safetyItems.map((x) => (
+                    <li key={x} className="whitespace-pre-line">
+                      ✓ {x}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {observations.length > 0 && (
+              <div id="observations">
+                <SubHead>{T("observations")}</SubHead>
+                <ul className="list-disc space-y-2 pl-5 text-[15px] leading-relaxed marker:text-teal">
+                  {observations.map((o, i) => (
+                    <li key={i} className="whitespace-pre-line">
+                      {o}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {limitations.length > 0 && (
+              <div id="limitations">
+                <SubHead>{T("limitations")}</SubHead>
+                <ul className="list-disc space-y-2 pl-5 text-[15px] leading-relaxed marker:text-muted">
+                  {limitations.map((o, i) => (
+                    <li key={i} className="whitespace-pre-line">
+                      {o}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </details>
+      </section>
 
       {/* 10. Footer */}
       <footer className="report-footer mt-2 bg-navy px-4 py-7 text-[14px] text-white">
@@ -464,11 +495,14 @@ export default async function ReportView({ data, lang, reportUrl, trackSlug }: P
         <p className="opacity-90">
           {T("confidential")} {t.client_company}
         </p>
-        <div className="mt-4 space-y-0.5 opacity-90">
-          <p className="font-bold">{settings?.company_name || "SCS"}</p>
+        <div className="mt-5 flex items-start gap-4">
+          <Logo url={logoUrl} alt="" className="h-16 shrink-0" />
+          <div className="space-y-0.5 opacity-90">
+          <p className="font-bold">{companyName}</p>
           {settings?.contact_phone && <p>{settings.contact_phone}</p>}
           {settings?.contact_email && <p>{settings.contact_email}</p>}
           {settings?.website && <p>{settings.website}</p>}
+          </div>
         </div>
         <div className="screen-only mt-5">
           <PrintButton label={T("savePdf")} />
@@ -527,5 +561,19 @@ function PerfRow({ label, p, lang, T }: { label: string; p: PerfChange; lang: La
         </p>
       )}
     </div>
+  );
+}
+
+/** The SCS logo on a white badge (the navy parts of the logo need a light background). An uploaded logo in Settings replaces it. */
+function Logo({ url, alt, className }: { url: string | null; alt: string; className: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={url ?? "/brand/scs-logo.webp"}
+      alt={alt}
+      width={218}
+      height={240}
+      className={`${className} w-auto rounded-xl bg-white object-contain p-1.5`}
+    />
   );
 }

@@ -110,3 +110,21 @@ body {
   .report-footer { break-inside: avoid; }
   a { text-decoration: none; }
 }
+
+/* Collapsible sections: hide the default triangle (Safari) – we draw our own chevron. */
+summary::-webkit-details-marker {
+  display: none;
+}
+@media print {
+  .report-details > summary span[aria-hidden] {
+    display: none;
+  }
+  .report-details {
+    border: 0;
+  }
+  /* Show folded content on paper even if the browser skips the beforeprint event. */
+  .report-details::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+}

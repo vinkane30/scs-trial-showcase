@@ -13,6 +13,8 @@ export type FieldDef = {
   options?: { value: string; label: L }[];
   placeholder?: string;
   required?: boolean;
+  /** One short plain-language line shown under the input. */
+  help?: string;
 };
 
 const f = (key: keyof Trial, type: FieldType, en: string, id: string, extra: Partial<FieldDef> = {}): FieldDef => ({
@@ -35,6 +37,18 @@ export const BASICS: FieldDef[] = [
   f("trial_date", "date", "Trial date", "Tanggal uji coba", { required: true }),
   f("time_start", "time", "Time on site – start", "Waktu di lokasi – mulai"),
   f("time_end", "time", "Time on site – end", "Waktu di lokasi – selesai"),
+];
+
+/** Step 1 – the only things needed to start. */
+export const INFO: FieldDef[] = BASICS.filter((d) => ["client_company", "site_name", "city", "trial_date"].includes(d.key));
+
+/** Step 2 – the main numbers every trial should have. */
+export const CORE_RESULTS: FieldDef[] = [
+  f("area_m2", "number", "Area cleaned", "Luas dibersihkan", { unit: "m²", help: "Total panel surface cleaned." }),
+  f("modules_cleaned", "int", "Modules cleaned", "Modul dibersihkan", { help: "Number of panels cleaned." }),
+  f("spraying_min", "number", "Spraying time", "Waktu penyemprotan", { unit: "min", help: "Minutes the drone was spraying. Used to work out the speed." }),
+  f("water_used_l", "number", "Water used", "Air digunakan", { unit: "L", help: "Used to work out water per m²." }),
+  f("safety_incidents", "int", "Safety incidents", "Insiden keselamatan", { help: "Type 0 if there were none." }),
 ];
 
 export const SITE_SYSTEM: FieldDef[] = [
@@ -96,6 +110,19 @@ export const CTA: FieldDef[] = [
   f("cta_whatsapp", "text", "WhatsApp number (e.g. 62812…)", "Nomor WhatsApp", { placeholder: "6281234567890" }),
   f("cta_message", "textarea", "Prefilled WhatsApp message", "Pesan WhatsApp"),
 ];
+
+/**
+ * Optional standard parameters. They stay hidden until the admin adds them
+ * with "+ Add parameter" (or they already have a value).
+ */
+export const PARAM_CATALOG: { group: string; fields: FieldDef[] }[] = [
+  { group: "Site & system", fields: [...SITE_SYSTEM, ...TRIAL_AREA.filter((d) => d.key !== "modules_cleaned" && d.key !== "area_m2")] },
+  { group: "Weather & conditions", fields: [...BASICS.filter((d) => d.key === "time_start" || d.key === "time_end"), ...CONDITIONS] },
+  { group: "Equipment & water", fields: WATER_EQUIPMENT.filter((d) => d.key !== "water_used_l") },
+  { group: "Time & team", fields: [...RESULTS_TIME.filter((d) => d.key !== "spraying_min"), ...CREW] },
+  { group: "Safety", fields: SAFETY.filter((d) => d.key !== "safety_incidents") },
+];
+export const CATALOG_FIELDS: FieldDef[] = PARAM_CATALOG.flatMap((g) => g.fields);
 
 export const RATING_LABELS: Record<string, L> = {
   dust: { en: "Dust removal", id: "Debu" },

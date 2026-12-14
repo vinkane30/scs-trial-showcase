@@ -32,6 +32,7 @@ export default function PrintButton({ label }: { label: string }) {
       type="button"
       className="btn w-full border-2 border-white/70 text-white"
       onClick={async () => {
+        document.querySelectorAll("details").forEach((d) => (d.open = true));
         await loadAllImages();
         window.print();
       }}

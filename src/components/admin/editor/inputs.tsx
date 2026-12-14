@@ -56,14 +56,17 @@ function NumberInput({
   );
 }
 
-export function Field({ def, trial, set }: { def: FieldDef; trial: Trial; set: SetFn }) {
+export function Field({ def, trial, set, onRemove }: { def: FieldDef; trial: Trial; set: SetFn; onRemove?: () => void }) {
   const id = useId();
   const raw = trial[def.key] as unknown;
   const label = (
-    <label htmlFor={id} className="mb-1 block font-semibold">
-      {def.label.en}
-      {def.required && " *"}
-    </label>
+    <div className="mb-1 flex items-center gap-2">
+      <label htmlFor={id} className="block flex-1 font-semibold">
+        {def.label.en}
+        {def.required && " *"}
+      </label>
+      {onRemove && <RemoveButton label={def.label.en} onClick={onRemove} />}
+    </div>
   );
   const setAny = (v: unknown) => set(def.key, v as never);
 
@@ -105,9 +108,12 @@ export function Field({ def, trial, set }: { def: FieldDef; trial: Trial; set: S
       );
       return (
         <div>
-          <p id={id} className="mb-1 font-semibold">
-            {def.label.en}
-          </p>
+          <div className="mb-1 flex items-center gap-2">
+            <p id={id} className="flex-1 font-semibold">
+              {def.label.en}
+            </p>
+            {onRemove && <RemoveButton label={def.label.en} onClick={onRemove} />}
+          </div>
           {input}
         </div>
       );
@@ -127,6 +133,7 @@ export function Field({ def, trial, set }: { def: FieldDef; trial: Trial; set: S
     <div>
       {label}
       {input}
+      {def.help && <p className="mt-1 text-sm text-muted">{def.help}</p>}
       {def.required && !raw && <p className="mt-1 text-sm font-semibold text-red-700">Required – not saved while empty.</p>}
     </div>
   );
@@ -203,5 +210,27 @@ export function RatingInput({ value, onChange, label }: { value: number | undefi
         ))}
       </div>
     </div>
+  );
+}
+
+export function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={`Remove ${label}`} className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-lg text-muted">
+      ✕
+    </button>
+  );
+}
+
+/** Collapsible block for optional extras; opens by itself when it already has content. */
+export function More({ title, hasData, children }: { title: string; hasData: boolean; children: React.ReactNode }) {
+  return (
+    <details className="group rounded-2xl border border-line bg-white" open={hasData || undefined}>
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 px-4 font-bold text-navy">
+        <span className="flex-1">{title}</span>
+        {hasData && <span className="rounded-full bg-soft px-2 py-0.5 text-xs font-bold text-teal-dark">filled</span>}
+        <span aria-hidden className="transition-transform group-open:rotate-180">⌄</span>
+      </summary>
+      <div className="px-4 pb-4">{children}</div>
+    </details>
   );
 }
