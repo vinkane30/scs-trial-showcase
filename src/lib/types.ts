@@ -18,6 +18,9 @@ export type CustomParam = {
   big?: boolean;
 };
 
+/** One item of the private (admin-only) checklist on a trial. */
+export type ChecklistItem = { id: string; text: string; done: boolean };
+
 /** A saved parameter definition, reusable on future trials. */
 export type LibraryParam = Omit<CustomParam, "id" | "value">;
 
@@ -95,6 +98,7 @@ export type Trial = {
   cta_message: string | null;
   quotation_path: string | null;
   custom_params: CustomParam[];
+  checklist: ChecklistItem[];
 };
 
 export type Photo = {
@@ -147,6 +151,7 @@ export type Settings = {
   website: string | null;
   default_whatsapp: string | null;
   param_library: LibraryParam[];
+  checklist_template: string[];
 };
 
 export type TrialStats = {

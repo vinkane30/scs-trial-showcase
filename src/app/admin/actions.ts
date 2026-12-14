@@ -1,6 +1,6 @@
 "use server";
 
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
@@ -31,7 +31,7 @@ export async function createTrial(_prev: { error?: string } | undefined, formDat
   if (!client_company || !site_name || !/^\d{4}-\d{2}-\d{2}$/.test(trial_date)) {
     return { error: "Client, site and date are required." };
   }
-  const { data: settings } = await supabase.from("settings").select("default_whatsapp").single();
+  const { data: settings } = await supabase.from("settings").select("default_whatsapp, checklist_template").single();
   const { data, error } = await supabase
     .from("trials")
     .insert({
@@ -41,12 +41,19 @@ export async function createTrial(_prev: { error?: string } | undefined, formDat
       trial_date,
       cta_whatsapp: settings?.default_whatsapp ?? null,
       cta_message: defaultCtaMessage(site_name),
+      checklist: checklistFrom(settings?.checklist_template),
     })
     .select("id")
     .single();
   if (error || !data) return { error: error?.message ?? "Could not create the trial." };
   revalidatePath("/admin");
   redirect(`/admin/trials/${data.id}?step=results`);
+}
+
+/** A fresh, unticked checklist from the default items in Settings. */
+function checklistFrom(template: unknown) {
+  const texts = Array.isArray(template) ? template.filter((t): t is string => typeof t === "string" && t.trim() !== "") : [];
+  return texts.map((text) => ({ id: randomUUID(), text, done: false }));
 }
 
 /** Copies client + site/system info into a new draft for a repeat visit. */
@@ -61,10 +68,11 @@ export async function duplicateTrial(id: string) {
     .single();
   if (error || !src) throw new Error("Trial not found");
   const today = new Date().toISOString().slice(0, 10);
+  const { data: settings } = await supabase.from("settings").select("checklist_template").single();
   const { data, error: insErr } = await supabase
     .from("trials")
     // Keep the custom parameter names for the repeat visit, but not last time's values.
-    .insert({ ...src, custom_params: ((src.custom_params ?? []) as { value: string }[]).map((p) => ({ ...p, value: "" })), trial_date: today })
+    .insert({ ...src, checklist: checklistFrom(settings?.checklist_template), custom_params: ((src.custom_params ?? []) as { value: string }[]).map((p) => ({ ...p, value: "" })), trial_date: today })
     .select("id")
     .single();
   if (insErr || !data) throw new Error(insErr?.message ?? "Could not duplicate");

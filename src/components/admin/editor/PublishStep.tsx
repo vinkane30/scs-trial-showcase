@@ -44,6 +44,8 @@ export default function PublishStep({ trial, set, patchLocal, flush, siteUrl }: 
     });
 
   const warnings: string[] = [];
+  const openItems = (trial.checklist ?? []).filter((i) => !i.done);
+  for (const i of openItems) warnings.push(`Checklist not done: ${i.text}`);
   if (photos.length === 0) warnings.push("No photos yet.");
   if (pairs.length === 0 && photos.length > 0) warnings.push("No before/after pairs yet.");
   if (!trial.summary) warnings.push("No summary written.");

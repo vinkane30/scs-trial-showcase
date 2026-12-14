@@ -7,6 +7,7 @@ import { calculate, fmtNum, fmtPct } from "@/lib/calc";
 import { RATING_KEYS, type LibraryParam, type NextStep, type Photo, type PhotoPair, type Trial, type Video } from "@/lib/types";
 import { Fields, More, RatingInput, Section, TextList } from "./inputs";
 import ParamsSection from "./ParamsSection";
+import Checklist from "./Checklist";
 import { useAutosave, type SaveStatus } from "./useAutosave";
 import { MediaProvider, useMedia } from "./media/MediaProvider";
 import MediaStep from "./media/MediaStep";
@@ -124,12 +125,20 @@ function EditorInner({ trial: initial, siteUrl, initialStep, library }: EditorPr
 
       <div className="space-y-4 px-3 pt-4">
         {step === "info" && (
-          <Section title="Trial info">
-            <Fields defs={INFO} trial={trial} set={set} />
-          </Section>
+          <>
+            <Checklist trial={trial} set={set} />
+            <Section title="Trial info">
+              <Fields defs={INFO} trial={trial} set={set} />
+            </Section>
+          </>
         )}
 
-        {step === "results" && <ResultsStep trial={trial} set={set} library={library} />}
+        {step === "results" && (
+          <>
+            {(trial.checklist ?? []).some((i) => !i.done) && <Checklist trial={trial} set={set} />}
+            <ResultsStep trial={trial} set={set} library={library} />
+          </>
+        )}
 
         {step === "media" && <MediaStep trial={trial} set={set} />}
 

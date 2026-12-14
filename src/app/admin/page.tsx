@@ -10,6 +10,7 @@ export const metadata = { title: "Trials · SCS" };
 
 type Row = {
   id: string;
+  checklist: unknown;
   client_company: string;
   site_name: string;
   city: string | null;
@@ -27,7 +28,7 @@ async function TrialList() {
   const [{ data: trials }, { data: stats }] = await Promise.all([
     supabase
       .from("trials")
-      .select("id, client_company, site_name, city, trial_date, status, slug, report_no, pin, expires_at, is_demo")
+      .select("id, client_company, site_name, city, trial_date, status, slug, report_no, pin, expires_at, is_demo, checklist")
       .order("trial_date", { ascending: false })
       .order("created_at", { ascending: false }),
     supabase.from("trial_stats").select("*"),
@@ -83,6 +84,9 @@ async function TrialList() {
                   <span className="text-muted">Not opened yet</span>
                 )}
                 {t.pin && <span className="text-muted"> · 🔒 PIN</span>}
+                {openChecklist(t.checklist) > 0 && (
+                  <span className="ml-1 rounded bg-amber-100 px-1.5 text-sm font-bold text-amber-900">☑ {openChecklist(t.checklist)} to do</span>
+                )}
                 {t.is_demo && <span className="ml-1 rounded bg-amber-200 px-1.5 text-sm font-bold">DEMO</span>}
               </p>
             </Link>
@@ -127,4 +131,8 @@ export default function AdminHome() {
       </div>
     </main>
   );
+}
+
+function openChecklist(list: unknown): number {
+  return Array.isArray(list) ? list.filter((i) => i && typeof i === "object" && !(i as { done?: boolean }).done).length : 0;
 }
